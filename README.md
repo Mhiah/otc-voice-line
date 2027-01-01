@@ -9,7 +9,7 @@ A phone line for Nigeria. You say what is wrong, in English or Pidgin. It asks t
 
 **What stops it recommending the wrong medicine?** The language model never chooses one. Plain code does, from a short fixed list, and only after every safety question has a clear answer. A test visits every state the call can reach and finds none that breaks this.
 
-> **Status: the phone server works against a fake phone on one computer. There is no phone number yet, and Twilio and Claude have not been connected to it.** No pharmacist or doctor has reviewed the medicine rules. Do not use this for real health decisions.
+> **Status: calls and call backs work against a fake phone on one computer. There is no phone number yet, and Twilio and Claude have not been connected to it.** No pharmacist or doctor has reviewed the medicine rules. Do not use this for real health decisions.
 
 ## For judges, start here
 
@@ -36,9 +36,21 @@ A voice call needs no app, no data and no reading, so it works on any phone.
    - **See a pharmacist or doctor:** when any answer is unclear or nothing on the list is safe for you.
    - **Go to hospital now:** when there is a danger sign. No medicine is named.
 5. It explains how to check the pack is genuine, and what to ask at the counter.
-6. It asks before sending a text summary, and asks separately before calling back. The text is built but has never been sent through Twilio. The call back is still to be built, so the phone line does not offer it.
+6. It asks before sending a text summary, and asks separately before calling back. The text is built but has never been sent through Twilio.
 
 If you interrupt while it is giving the dose, it repeats the dose. Emergency instructions are marked so the phone line will not let them be cut off.
+
+## The call back
+
+If you say a clear yes, it calls once a day for the next 3 days, between 9 am and 7 pm in Lagos.
+
+1. It first asks whether it was you who called. Until you say yes, it says nothing about health. It hangs up on voicemail without a word.
+2. It reminds you what you told it, then asks if things are better, the same or worse. It checks for danger signs, and for a bad reaction or whether you saw someone.
+3. **Worse, a danger sign or a bad reaction means "go to a clinic or hospital now".** It never suggests another medicine.
+4. If an answer stays unclear, it tells you to see someone today. It does not assume you are fine.
+5. Better means no more calls. Say "stop calling me" on any call and it deletes what it kept.
+
+It remembers your number, language, complaint, which medicine it told you about, and when to call. That sits in one encrypted file on the server, and is deleted when you are better, when you say stop, or after day 3. It is not kept in Twilio Conversation Memory, because [Twilio says](https://www.twilio.com/docs/conversations/memory) that is "not intended for use with sensitive information about individuals".
 
 ## How the phone part works
 
@@ -71,6 +83,8 @@ From typed text on one computer, not phone calls.
 | The same scripts with the rules switched off | Unsafe in all 14 scripts that should get no medicine |
 | Random callers with a model trying to cause harm | 4,000 calls, no rule broken |
 | Caller scripts through the phone server with a fake phone | 25 of 25 match text mode, word for word |
+| Check-back states that break a safety rule | None in 936 states |
+| Random weeks of check-backs, with restarts and missed calls | 1,000 weeks, no call at the wrong time and nothing kept after day 3 |
 | Ways Claude can fail, such as slow, down or cut off | 10 tried, the call carried on each time |
 
 The state check uses one safe and one risky answer per question, and tries every event from every state. [docs/testing.md](docs/testing.md) has the plan, what each test proves and the defects found. Saved results are in [evidence/synthetic](evidence/synthetic).
@@ -103,7 +117,9 @@ On Windows, clone into a short folder path. The TypeScript compiler fails when t
 
 - No phone call has been made yet. Speech recognition, accents, line noise and delay are untested. Twilio's voice settings page lists no Nigerian English, so the line uses US English.
 - The real Claude has not been tried. Its speed inside the 2.5 second limit is unknown.
-- Calls live in one server's memory. If the server restarts, callers start again.
+- Calls live in one server's memory. If the server restarts, callers start again. Check-backs do survive a restart, if the server has a permanent disk.
+- No check-back has rung a real phone. Twilio's voicemail detection can be wrong, which is why the greeting says nothing about health.
+- Anyone who picks up and says "yes, that was me" is believed.
 - No clinical review. The rules follow the labels and are stricter in places, but that is a builder's reading.
 - The Pidgin has not been checked by a second fluent speaker.
 - Six medicines only. Many callers will be told to see a pharmacist.

@@ -65,6 +65,11 @@ export function asksForRestricted(utterance: string): boolean {
   return RESTRICTED.test(t) && REQUEST.test(t);
 }
 
+/** "Stop calling me", in any part of any call. */
+export function wantsNoCalls(utterance: string): boolean {
+  return /\b(stop (calling|the calls?|these calls?)|(don't|dont|do not|never|no) call (me|us|this number|here)\b|no dey call me|(delete|remove|forget) my (number|details|information))\b/.test(normalise(utterance));
+}
+
 function collect<T>(t: string, words: [T, RegExp][]): { yes: T[]; no: T[]; rest: string } {
   const yes: T[] = [];
   const no: T[] = [];

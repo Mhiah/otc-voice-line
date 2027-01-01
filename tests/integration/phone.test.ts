@@ -15,7 +15,7 @@ const TO_READ_BACK = ['english', 'toothache', '1 day', '30', 'no', 'none', 'none
 async function withLine(options: Partial<AppOptions>, run: (port: number, records: AnonymousRecord[]) => Promise<void>) {
   const records: AnonymousRecord[] = [];
   const { server, stop } = createApp({
-    host: HOST, twilioAuthToken: TOKEN, commit: 'abcdef1234567890', onRecord: (r) => records.push(r), ...options,
+    host: HOST, twilioAuthToken: TOKEN, commit: 'abcdef1234567890', onRecord: (r) => records.push(r as AnonymousRecord), ...options,
     timings: { ...QUICK, ...options.timings },
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));

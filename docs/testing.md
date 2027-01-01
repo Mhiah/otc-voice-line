@@ -50,7 +50,26 @@ Written before the server was run. The fake phone (`tests/fake-phone.ts`) signs 
 | Nothing private is logged | Logs hold outcomes only | A number, name or sentence appears | | same |
 | The line only offers what it can do | No offer to text or call back unless it can | It promises and does nothing | | `tests/unit/session.test.ts` |
 
-To check that these tests can fail, ten lines were broken one at a time: the signature check, the call ticket, cancelling a request, joining two parts of an answer, discarding cut-off output, retries, protecting emergency advice, repeating the dose, consent to a text, and private logging. A test failed each time.
+## Check-back call
+
+Written before its tests were run.
+
+| Rule | Passes when | Fails when | Ambiguous case and required behaviour | Test |
+| --- | --- | --- | --- | --- |
+| Consent | A check-back exists only after a clear yes | Anything else creates one | "Maybe": no call | `tests/integration/checkback.test.ts` |
+| Privacy of whoever answers | Nothing about health is said before they confirm it was them | An illness or medicine is named, or voicemail gets a message | Unclear twice: end the call and try another day | `tests/unit/followup.test.ts`, `tests/property/followup.test.ts`, integration |
+| Worse means go now | Worse, danger sign or bad reaction: clinic now, no medicine named | Anything softer | Two answers at once: the less hopeful one counts | same |
+| Doubt is not good news | Only "better" with danger and reaction cleared ends as good news | Unknown is treated as fine | Unclear twice: see someone today | Every state of the follow-up is visited; a version with one guard removed must be caught |
+| Calling times | 9 am to 7 pm in Lagos, days 1 to 3, at most 2 tries a day | Any call outside that | Server was off: skip that day, do not catch up at night | `tests/property/plan.test.ts`, random days with crashes and restarts |
+| Never ring twice by mistake | One call per try | A crash, retry or late report causes another | Twilio did not answer: count it as placed | same |
+| Forgetting | The record is gone after "better", "stop", or day 3 | Anything is kept | | same |
+| Memory is unreadable without the key | The file holds no number or illness in plain text | It does | Changed file or wrong key: refuse to start and leave it alone | unit |
+
+## Checking the checks
+
+To check that the phone tests can fail, ten lines were broken one at a time: the signature check, the call ticket, cancelling a request, joining two parts of an answer, discarding cut-off output, retries, protecting emergency advice, repeating the dose, consent to a text, and private logging. A test failed each time.
+
+Twelve lines of the check-back code were broken the same way: consent, voicemail, the ticket, an old call, "worse", the medicine's last day, speaking to a stranger, a hang-up report during a talk, saving before ringing, night hours, forgetting, and an unclear error. The first round caught ten. The other two were weak tests, listed below, and all twelve are caught now.
 
 ## Defects the tests found
 
@@ -67,6 +86,8 @@ Each has a regression test.
 | Skipping Claude on short answers to save time also skipped it for allergies, conditions and medicines, so a risk only it noticed was lost | An earlier regression test |
 | The server could not shut down while a call was open | Phone tests hung |
 | "It started three days ago", said with the complaint, was asked again | Phone test for adding to an answer |
+| Test defect: the calling-hours checks could never fail, because the scheduler survives errors from the function they ran in | Breaking the code on purpose |
+| Test defect: the stolen-ticket test was refused for another reason, because nobody was on the line | Breaking the code on purpose |
 
 One expectation was wrong rather than the code: "nothing dey do me" means "nothing is wrong with me", so "none" is the right reading.
 
@@ -80,6 +101,6 @@ Vitest needs a native add-on. Windows Application Control blocked it on the mach
 - Claude's own answers. The real SDK is tested against a fake API, which shows how failures are handled and not how well Claude understands callers or how fast it is. `npm run check:claude` asks the real one and needs a key. It has not been run.
 - How Twilio reports the words heard before an interruption. If it differs from the docs, the dose is repeated, which is the safe side.
 - SMS delivery. Consent and the message are tested with a stand-in for Twilio.
-- The check-back call, which is not built.
+- A check-back to a real phone: ringing, voicemail detection, and what Twilio sends for outbound calls. The real Twilio SDK builds the request, but it is caught before it leaves the machine.
 - Clinical correctness. No pharmacist or doctor has reviewed the rules.
 - Pidgin wording has not been checked by a second fluent speaker.

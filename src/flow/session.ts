@@ -7,7 +7,7 @@ import type { CallContext, CallEvent } from './machine.ts';
 import { LINES, QUESTIONS, chemistQuestions, decisionSpeech, readBack, smsSummary } from './script.ts';
 import { normalise } from '../safety/text.ts';
 import {
-  asksForRestricted, bareNo, parseDisclosure, parseLanguage, parseSlot, parseVolunteered, yesNo,
+  asksForRestricted, bareNo, parseDisclosure, parseLanguage, parseSlot, parseVolunteered, wantsNoCalls, yesNo,
 } from './understand.ts';
 import { detectDanger } from '../safety/danger.ts';
 import { guardProposal } from '../safety/guard.ts';
@@ -62,12 +62,14 @@ export class CallSession {
   private completed = new Set<Slot>();
   private readonly offers: Offers;
   private readonly version: string;
+  private readonly forget: (() => void) | undefined;
   private repeats = 0;
   private decisionText = '';
   /** A danger sign heard after the goodbye. The call is over, but it still wins. */
   private lateDanger: Decision | null = null;
 
-  constructor(options: { interpreter?: Interpreter; machine?: ReturnType<typeof createCallMachine>; offers?: Partial<Offers>; version?: string } = {}) {
+  constructor(options: { interpreter?: Interpreter; machine?: ReturnType<typeof createCallMachine>; offers?: Partial<Offers>; version?: string; forget?: () => void } = {}) {
+    this.forget = options.forget;
     this.offers = { sms: true, checkBack: true, ...options.offers };
     this.version = options.version ?? 'unknown';
     this.machine = options.machine ?? callMachine;
@@ -103,6 +105,11 @@ export class CallSession {
     if (dangers.some((d) => !this.context.dangers.includes(d))) {
       this.send({ type: 'DANGER', signs: dangers });
       return this.speakDecision();
+    }
+
+    if (this.forget && wantsNoCalls(utterance)) {
+      this.forget();
+      return this.reply(`${LINES.forgotten[this.lang]} ${this.currentQuestion()}`);
     }
 
     if (/\b(what|which) version\b/.test(normalise(utterance))) {
@@ -277,7 +284,7 @@ export class CallSession {
       case 'checkBackConsent':
         // Consent must be a clear yes. Anything else is a no.
         this.send({ type: yes === true ? 'YES' : 'NO' });
-        return this.afterMove(lead);
+        return this.afterMove(yes === true ? LINES.willCall[this.lang] : lead);
       default:
         return this.reply(this.currentQuestion());
     }

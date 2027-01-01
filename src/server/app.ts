@@ -5,12 +5,15 @@ import type { IncomingMessage, Server } from 'node:http';
 import twilio from 'twilio';
 import { WebSocketServer } from 'ws';
 import type { RawData, WebSocket } from 'ws';
-import { LINES } from '../flow/script.ts';
 import { CallSession } from '../flow/session.ts';
+import type { CheckBacks } from '../followup/plan.ts';
+import { SAY } from '../followup/script.ts';
+import { FollowUpSession } from '../followup/session.ts';
+import type { CheckBackRecord } from '../followup/session.ts';
 import type { AnonymousRecord, Interpreter } from '../flow/session.ts';
 import { RelayCall } from './relay.ts';
 import type { Timings } from './relay.ts';
-import { apologyTwiml, connectTwiml, emptyTwiml } from './twiml.ts';
+import { apologyTwiml, connectTwiml, emptyTwiml, hangUpTwiml } from './twiml.ts';
 
 export interface AppOptions {
   /** The public host name Twilio calls, without https://. */
@@ -20,14 +23,17 @@ export interface AppOptions {
   interpreter?: Interpreter;
   /** Leave out if texts cannot be sent. The line then does not offer one. */
   sendSms?: (to: string, body: string) => Promise<void>;
+  /** Leave out if the line cannot call back. It then does not offer to. */
+  checkBacks?: CheckBacks;
   /** Receives outcomes only, never what was said or who called. */
-  onRecord?: (record: AnonymousRecord) => void;
+  onRecord?: (record: AnonymousRecord | CheckBackRecord) => void;
   timings?: Partial<Timings>;
   maxCalls?: number;
   setupMs?: number;
   reconnectMs?: number;
 }
 
+const PATHS = new Set(['/voice', '/relay-ended', '/check-back', '/check-back-status']);
 const MAX_BODY = 20_000;
 // Codes after which Twilio tries to reconnect. Any other code means the call is over.
 const RECONNECTS_AFTER = new Set([1001, 1006, 1011, 1012, 1013]);
@@ -58,15 +64,17 @@ export interface App {
   stop: () => Promise<void>;
 }
 
+type AnyCall = Pick<RelayCall, 'receive' | 'attach' | 'detach' | 'finish'>;
+
 export function createApp(o: AppOptions): App {
-  const calls = new Map<string, { call: RelayCall; socket: WebSocket | null; grace?: NodeJS.Timeout }>();
+  const calls = new Map<string, { call: AnyCall; greeting: string; socket: WebSocket | null; grace?: NodeJS.Timeout }>();
   const maxCalls = o.maxCalls ?? 20;
 
   /** Proves the socket belongs to a call whose signed webhook we answered. */
-  const ticketFor = (callSid: string) =>
-    createHmac('sha256', o.twilioAuthToken).update(`relay:${callSid}`).digest('base64url');
-  const validTicket = (callSid: string, ticket: unknown) => {
-    const expected = Buffer.from(ticketFor(callSid));
+  const ticketFor = (callSid: string, checkBack = '') =>
+    createHmac('sha256', o.twilioAuthToken).update(`relay:${callSid}:${checkBack}`).digest('base64url');
+  const validTicket = (callSid: string, checkBack: string, ticket: unknown) => {
+    const expected = Buffer.from(ticketFor(callSid, checkBack));
     const given = Buffer.from(String(ticket));
     return expected.length === given.length && timingSafeEqual(expected, given);
   };
@@ -78,9 +86,9 @@ export function createApp(o: AppOptions): App {
     try {
       const path = (req.url ?? '').split('?')[0]!;
       if (req.method === 'GET' && path === '/health') {
-        return reply(200, 'application/json', JSON.stringify({ ok: true, commit: o.commit, calls: calls.size, claude: Boolean(o.interpreter) }));
+        return reply(200, 'application/json', JSON.stringify({ ok: true, commit: o.commit, calls: calls.size, claude: Boolean(o.interpreter), checkBacks: Boolean(o.checkBacks) }));
       }
-      if (req.method !== 'POST' || (path !== '/voice' && path !== '/relay-ended')) return reply(404, 'text/plain', 'Not found');
+      if (req.method !== 'POST' || !PATHS.has(path)) return reply(404, 'text/plain', 'Not found');
 
       const form = await readForm(req);
       if (!form) return reply(413, 'text/plain', 'Too large');
@@ -91,6 +99,24 @@ export function createApp(o: AppOptions): App {
       }
       if (path === '/relay-ended') {
         return reply(200, 'text/xml', form.SessionStatus === 'failed' ? apologyTwiml() : emptyTwiml());
+      }
+      if (path === '/check-back' || path === '/check-back-status') {
+        const query = new URL(req.url!, 'https://local').searchParams;
+        const id = query.get('id') ?? '';
+        const call = Number(query.get('call'));
+        if (path === '/check-back-status') {
+          // Does nothing if the conversation took place.
+          o.checkBacks?.missed(id, call);
+          return reply(200, 'text/xml', emptyTwiml());
+        }
+        // Say nothing at all to voicemail: other people may listen to it.
+        const machine = /^(machine|fax)/.test(form.AnsweredBy ?? '');
+        if (!form.CallSid || machine || calls.size >= maxCalls) return reply(200, 'text/xml', hangUpTwiml());
+        const about = o.checkBacks?.answered(id, call);
+        if (!about) return reply(200, 'text/xml', hangUpTwiml());
+        return reply(200, 'text/xml', connectTwiml({
+          host: o.host, ticket: ticketFor(form.CallSid, id), greeting: SAY.greeting[about.lang], checkBack: id,
+        }));
       }
       if (!form.CallSid) return reply(400, 'text/plain', 'Missing CallSid');
       if (calls.size >= maxCalls) return reply(200, 'text/xml', apologyTwiml());
@@ -118,8 +144,9 @@ export function createApp(o: AppOptions): App {
         return;
       }
       const { callSid, sessionId: id, customParameters } = message;
-      const ticket = (customParameters as Record<string, unknown> | undefined)?.ticket;
-      if (message.type !== 'setup' || typeof callSid !== 'string' || typeof id !== 'string' || !validTicket(callSid, ticket)) {
+      const given = customParameters as Record<string, unknown> | undefined;
+      const checkBack = typeof given?.checkBack === 'string' ? given.checkBack : '';
+      if (message.type !== 'setup' || typeof callSid !== 'string' || typeof id !== 'string' || !validTicket(callSid, checkBack, given?.ticket)) {
         socket.close(1008);
         return;
       }
@@ -128,7 +155,9 @@ export function createApp(o: AppOptions): App {
       const resumed = entry !== undefined;
       if (!entry) {
         if (calls.size >= maxCalls) { socket.close(1008); return; }
-        entry = { call: newCall(id, message), socket };
+        const made = checkBack ? newCheckBack(id, checkBack) : newCall(id, message);
+        if (!made) { socket.close(1008); return; }
+        entry = { ...made, socket };
         calls.set(id, entry);
       }
       sessionId = id;
@@ -137,7 +166,7 @@ export function createApp(o: AppOptions): App {
       entry.call.attach((m) => { if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(m)); });
       // Twilio thinks this call is under way, but we have lost it. Start again, never guess.
       if (!resumed && message.connectionType === 'reconnect') {
-        socket.send(JSON.stringify({ type: 'text', token: LINES.greeting.en, last: true, interruptible: true }));
+        socket.send(JSON.stringify({ type: 'text', token: entry.greeting, last: true, interruptible: true }));
       }
     });
 
@@ -152,25 +181,57 @@ export function createApp(o: AppOptions): App {
     });
   });
 
-  function newCall(id: string, setup: Record<string, unknown>): RelayCall {
+  function over(id: string): void {
+    clearTimeout(calls.get(id)?.grace);
+    calls.delete(id);
+  }
+
+  function newCheckBack(id: string, checkBack: string): { call: AnyCall; greeting: string } | null {
+    const found = o.checkBacks?.talking(checkBack);
+    if (!found) return null;
+    const session = new FollowUpSession({ ...found, ...(o.interpreter ? { interpreter: o.interpreter } : {}) });
+    const greeting = session.greet().text;
+    const call = new RelayCall({
+      session, greeting,
+      ...(o.timings ? { timings: o.timings } : {}),
+      onFinish: ({ record }) => {
+        over(id);
+        o.onRecord?.(record);
+        o.checkBacks?.finish(checkBack, found.about.calls, session.result);
+      },
+    });
+    return { call, greeting };
+  }
+
+  function newCall(id: string, setup: Record<string, unknown>): { call: AnyCall; greeting: string } {
     // Kept in memory for this call only, to send the text the caller agreed to.
     const caller = typeof setup.from === 'string' && /^\+\d{7,15}$/.test(setup.from) ? setup.from : null;
+    const checkBacks = caller ? o.checkBacks : undefined;
     const session = new CallSession({
       ...(o.interpreter ? { interpreter: o.interpreter } : {}),
-      offers: { sms: Boolean(o.sendSms && caller), checkBack: false }, // No check-back call yet.
+      offers: { sms: Boolean(o.sendSms && caller), checkBack: Boolean(checkBacks?.open) },
+      ...(checkBacks ? { forget: () => void checkBacks.forget(caller!) } : {}),
       version: o.commit,
     });
-    return new RelayCall({
-      session,
-      greeting: session.greet().text,
+    const greeting = session.greet().text;
+    const call = new RelayCall({
+      session, greeting,
       ...(o.timings ? { timings: o.timings } : {}),
       onFinish: ({ record, sms }) => {
-        clearTimeout(calls.get(id)?.grace);
-        calls.delete(id);
+        over(id);
         o.onRecord?.(record);
+        const { decision, context: { checkBackConsent, answers } } = session;
+        if (checkBackConsent && decision && checkBacks) {
+          checkBacks.add({
+            phone: caller!, lang: session.lang, medicineIds: record.medicineIds,
+            complaints: Array.isArray(answers.complaints) ? [...answers.complaints] : [],
+            first: decision.kind === 'suggest' ? 'suggested' : decision.kind === 'refer' ? 'referred' : 'emergency',
+          });
+        }
         if (sms && caller && o.sendSms) o.sendSms(caller, sms).catch(() => console.error('text message failed'));
       },
     });
+    return { call, greeting };
   }
 
   return {

@@ -9,12 +9,12 @@ const HINTS = [
   'convulsion', 'stiff neck', 'no fit breathe', 'body dey hot', 'head dey pain me',
 ].join(',');
 
-export function connectTwiml(o: { host: string; ticket: string }): string {
+export function connectTwiml(o: { host: string; ticket: string; greeting?: string; checkBack?: string }): string {
   const response = new twilio.twiml.VoiceResponse();
   const connect = response.connect({ action: `https://${o.host}/relay-ended` });
   const relay = connect.conversationRelay({
     url: `wss://${o.host}/relay`,
-    welcomeGreeting: LINES.greeting.en,
+    welcomeGreeting: o.greeting ?? LINES.greeting.en,
     language: 'en-US',
     // On by default, and it would turn "blood for shit" into "blood for s***".
     profanityFilter: false,
@@ -27,6 +27,13 @@ export function connectTwiml(o: { host: string; ticket: string }): string {
     ...({ ignoreBackchannel: true } as object),
   });
   relay.parameter({ name: 'ticket', value: o.ticket });
+  if (o.checkBack) relay.parameter({ name: 'checkBack', value: o.checkBack });
+  return response.toString();
+}
+
+export function hangUpTwiml(): string {
+  const response = new twilio.twiml.VoiceResponse();
+  response.hangup();
   return response.toString();
 }
 

@@ -24,7 +24,12 @@ export const LINES = {
   interrupted: { en: 'You cut in before the important part, so let me say it again.', pcm: 'You talk before I finish the important part, make I talk am again.' },
   changed: { en: 'Thank you for telling me. That changes my answer.', pcm: 'Thank you say you tell me. That one change my answer.' },
   askSms: { en: 'Should I send you a text message with all this, to show at the chemist?', pcm: 'Make I send you text message with everything, so you go show the chemist?' },
-  askCheckBack: { en: 'Can I call you back over the next 3 days to ask how you are?', pcm: 'I fit call you back inside the next 3 days to ask how body dey?' },
+  askCheckBack: { 
+    en: 'Can I call you back over the next 3 days to ask how you are? I would keep your number and what you told me until then.',
+    pcm: 'I fit call you back inside the next 3 days to ask how body dey? I go keep your number and wetin you tell me till then.',
+  },
+  willCall: { en: 'I will call you tomorrow.', pcm: 'I go call you tomorrow.' },
+  forgotten: { en: 'Done. I will not call you again, and I have deleted what I kept.', pcm: 'I don do am. I no go call you again, and I don delete wetin I keep.' },
   askHeard: { en: 'Did you hear all of that? Say no and I will repeat it.', pcm: 'You hear everything? Talk no make I talk am again.' },
   repeat: { en: 'I will say it again.', pcm: 'Make I talk am again.' },
   trouble: { en: 'Sorry, something went wrong on my side. Please say that again.', pcm: 'Sorry, something spoil for my side. Abeg talk am again.' },
@@ -116,6 +121,8 @@ const SIGN: Record<DangerSign, Text> = {
 
 const join = (items: string[], lang: Lang) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${lang === 'en' ? 'and' : 'and'} ${items.at(-1)}`;
+
+export const complaintNames = (items: readonly Complaint[], lang: Lang): string => join(items.map((c) => COMPLAINT[c][lang]), lang);
 
 function spokenAge(age: number, lang: Lang): string {
   if (age >= 1) return `${Math.floor(age)} ${lang === 'en' ? (Math.floor(age) === 1 ? 'year old' : 'years old') : 'years'}`;

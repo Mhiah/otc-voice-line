@@ -1,8 +1,9 @@
 // One phone call over Conversation Relay. It turns Twilio's messages into calls on
-// CallSession, and replies into messages for Twilio. It knows nothing about sockets.
+// a conversation, and replies into messages for Twilio. It knows nothing about sockets.
 // Message formats: https://www.twilio.com/docs/voice/conversationrelay/websocket-messages
 import { LINES } from '../flow/script.ts';
-import type { AnonymousRecord, CallSession, Reply } from '../flow/session.ts';
+import type { Reply } from '../flow/session.ts';
+import type { Lang } from '../safety/types.ts';
 
 export type Outgoing =
   | { type: 'text'; token: string; last: boolean; interruptible: boolean }
@@ -22,20 +23,30 @@ export interface Timings {
 
 export const DEFAULT_TIMINGS: Timings = { silenceMs: 8_000, fillerMs: 1_000, holdMs: 4_000, maxCallMs: 600_000, charsPerSecond: 13 };
 
-export interface RelayOptions {
-  session: CallSession;
+/** A first call or a check-back. */
+export interface Conversation<R> {
+  readonly lang: Lang;
+  handle(said: string, signal?: AbortSignal): Promise<Reply>;
+  interrupt(heard?: string): void;
+  silence(): Reply;
+  record(): R;
+  sms(): string | null;
+}
+
+export interface RelayOptions<R> {
+  session: Conversation<R>;
   greeting: string;
   timings?: Partial<Timings>;
   /** Called once, when the call is over. */
-  onFinish: (result: { record: AnonymousRecord; sms: string | null }) => void;
+  onFinish: (result: { record: R; sms: string | null }) => void;
 }
 
 const MAX_UTTERANCE = 1_000;
 
-export class RelayCall {
-  private readonly session: CallSession;
+export class RelayCall<R = unknown> {
+  private readonly session: Conversation<R>;
   private readonly timings: Timings;
-  private readonly onFinish: RelayOptions['onFinish'];
+  private readonly onFinish: RelayOptions<R>['onFinish'];
   private out: ((message: Outgoing) => void) | null = null;
   private missed: Outgoing[] = [];
   private thinking: { said: string; abort: AbortController } | null = null;
@@ -46,7 +57,7 @@ export class RelayCall {
   private readonly limit: NodeJS.Timeout;
   private finished = false;
 
-  constructor(o: RelayOptions) {
+  constructor(o: RelayOptions<R>) {
     this.session = o.session;
     this.onFinish = o.onFinish;
     this.timings = { ...DEFAULT_TIMINGS, ...o.timings };

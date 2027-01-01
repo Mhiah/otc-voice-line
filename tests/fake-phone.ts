@@ -51,10 +51,12 @@ export class FakePhone {
   readonly callSid: string;
   readonly sessionId: string;
   ticket = '';
+  checkBack = '';
   greeting = '';
   ended = false;
   closeCode: number | null = null;
   readonly problems: string[] = [];
+  private outbound = '';
   private socket: WebSocket | null = null;
   private tokens: string[] = [];
   private readonly heard: Spoken[] = [];
@@ -79,11 +81,29 @@ export class FakePhone {
     return phone;
   }
 
+  /** Twilio rings someone for us, they pick up, and it asks the server what to do. Null means it hung up. */
+  static async answer(port: number, url: string, to: string, answeredBy = 'human'): Promise<FakePhone | null> {
+    const phone = new FakePhone(port);
+    phone.outbound = to;
+    const path = url.replace(`https://${HOST}`, '');
+    const { status, body } = await post(port, path, { CallSid: phone.callSid, From: '+15005550006', To: to, Direction: 'outbound-api', AnsweredBy: answeredBy });
+    if (status !== 200) throw new Error(`webhook answered ${status}`);
+    if (!body.includes('<ConversationRelay')) {
+      if (!/<Response>\s*<Hangup\s*\/>\s*<\/Response>/.test(body)) throw new Error(`expected a plain hang up, got ${body}`);
+      return null;
+    }
+    phone.greeting = attribute(body, 'welcomeGreeting');
+    phone.ticket = /<Parameter name="ticket" value="([^"]*)"/.exec(body)?.[1] ?? '';
+    phone.checkBack = /<Parameter name="checkBack" value="([^"]*)"/.exec(body)?.[1] ?? '';
+    await phone.connect();
+    return phone;
+  }
+
   async connect(setup: Message = {}): Promise<void> {
     await this.open();
     this.send({
-      type: 'setup', sessionId: this.sessionId, callSid: this.callSid, from: CALLER, to: '+15005550006',
-      direction: 'inbound', callType: 'PSTN', callStatus: 'RINGING', customParameters: { ticket: this.ticket }, ...setup,
+      type: 'setup', sessionId: this.sessionId, callSid: this.callSid, from: this.outbound ? '+15005550006' : CALLER, to: this.outbound || '+15005550006',
+      direction: this.outbound ? 'outbound-api' : 'inbound', callType: 'PSTN', callStatus: 'RINGING', customParameters: { ticket: this.ticket, ...(this.checkBack ? { checkBack: this.checkBack } : {}) }, ...setup,
     });
   }
 

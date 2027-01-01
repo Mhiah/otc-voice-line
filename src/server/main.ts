@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process';
 import twilio from 'twilio';
 import { createApp } from './app.ts';
 import { createClaude } from './claude.ts';
+import { placeCall } from './outbound.ts';
+import { EncryptedFile } from '../followup/memory.ts';
+import { CheckBacks } from '../followup/plan.ts';
 
 const env = process.env;
 const need = (name: string): string => {
@@ -24,6 +27,15 @@ function commit(): string {
 const host = need('PUBLIC_HOST').replace(/^https?:\/\//, '').replace(/\/+$/, '');
 const twilioAuthToken = need('TWILIO_AUTH_TOKEN');
 const { TWILIO_ACCOUNT_SID: accountSid, TWILIO_PHONE_NUMBER: from } = env;
+const phone = accountSid && from ? { client: twilio(accountSid, twilioAuthToken), from } : null;
+const onRecord = (record: object) => console.log(JSON.stringify(record));
+const checkBacks = phone && env.CHECK_BACK_KEY
+  ? new CheckBacks({
+      memory: new EncryptedFile(env.CHECK_BACK_FILE || 'private/check-backs.bin', env.CHECK_BACK_KEY),
+      place: placeCall(phone.client, { from: phone.from, host }),
+      onRecord,
+    })
+  : null;
 const claude = createClaude(env.CLAUDE_MODEL ? { model: env.CLAUDE_MODEL } : {});
 
 const { server, stop } = createApp({
@@ -31,10 +43,9 @@ const { server, stop } = createApp({
   twilioAuthToken,
   commit: commit(),
   ...(env.CLAUDE_OFF === '1' ? {} : { interpreter: claude }),
-  ...(accountSid && from
-    ? { sendSms: async (to: string, body: string) => { await twilio(accountSid, twilioAuthToken).messages.create({ to, from, body }); } }
-    : {}),
-  onRecord: (record) => console.log(JSON.stringify(record)),
+  ...(phone ? { sendSms: async (to: string, body: string) => { await phone.client.messages.create({ to, from: phone.from, body }); } } : {}),
+  ...(checkBacks ? { checkBacks } : {}),
+  onRecord,
 });
 
 const port = Number(env.PORT ?? 8080);
@@ -42,4 +53,5 @@ server.listen(port, () => {
   const address = server.address();
   console.log(`listening on ${address && typeof address === 'object' ? address.port : port} for ${host}`);
 });
+if (checkBacks) setInterval(() => { checkBacks.tick().catch(() => console.error('check-back failed')); }, 60_000);
 for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => void stop().then(() => process.exit(0)));
