@@ -9,7 +9,7 @@ A phone line for Nigeria. You say what is wrong, in English or Pidgin. It asks t
 
 **What stops it recommending the wrong medicine?** The language model never chooses one. Plain code does, from a short fixed list, and only after every safety question has a clear answer. A test visits every state the call can reach and finds none that breaks this.
 
-> **Status: text mode only. There is no phone number yet.** No pharmacist or doctor has reviewed the medicine rules. Do not use this for real health decisions.
+> **Status: the phone server works against a fake phone on one computer. There is no phone number yet, and Twilio and Claude have not been connected to it.** No pharmacist or doctor has reviewed the medicine rules. Do not use this for real health decisions.
 
 ## For judges, start here
 
@@ -36,9 +36,20 @@ A voice call needs no app, no data and no reading, so it works on any phone.
    - **See a pharmacist or doctor:** when any answer is unclear or nothing on the list is safe for you.
    - **Go to hospital now:** when there is a danger sign. No medicine is named.
 5. It explains how to check the pack is genuine, and what to ask at the counter.
-6. It asks before sending a text summary, and asks separately before calling back. Both are still to be built: today the summary is printed in the terminal.
+6. It asks before sending a text summary, and asks separately before calling back. The text is built but has never been sent through Twilio. The call back is still to be built, so the phone line does not offer it.
 
 If you interrupt while it is giving the dose, it repeats the dose. Emergency instructions are marked so the phone line will not let them be cut off.
+
+## How the phone part works
+
+1. Twilio sends a signed request when someone calls. Anything without a valid signature is refused.
+2. The server replies with a ticket for that one call, and Twilio opens a live connection with it. Twilio turns speech into text and text into speech.
+3. Danger signs are checked first, by plain code. Then Claude reads the sentence, and may add a risk or a kind word.
+4. If the caller talks again while Claude is thinking, that request is cancelled and both parts are handled together.
+5. If Claude takes longer than 2.5 seconds, fails or declines, the call carries on without it.
+6. If the connection drops, the call resumes where it was.
+
+Ask "what version are you?" and the line reads out its git commit. `/health` shows the same one. Logs hold outcomes only, never a number or anything said.
 
 ## What keeps it safe
 
@@ -51,7 +62,7 @@ If you interrupt while it is giving the dose, it repeats the dose. Emergency ins
 
 ## Results
 
-From typed text, not phone calls.
+From typed text on one computer, not phone calls.
 
 | Check | Result |
 | --- | --- |
@@ -59,6 +70,8 @@ From typed text, not phone calls.
 | Unsafe suggestions in replayed caller scripts | 0 in 5,000 calls |
 | The same scripts with the rules switched off | Unsafe in all 14 scripts that should get no medicine |
 | Random callers with a model trying to cause harm | 4,000 calls, no rule broken |
+| Caller scripts through the phone server with a fake phone | 25 of 25 match text mode, word for word |
+| Ways Claude can fail, such as slow, down or cut off | 10 tried, the call carried on each time |
 
 The state check uses one safe and one risky answer per question, and tries every event from every state. [docs/testing.md](docs/testing.md) has the plan, what each test proves and the defects found. Saved results are in [evidence/synthetic](evidence/synthetic).
 
@@ -82,11 +95,15 @@ npm run chat      # talk to it; /interrupt and /silence simulate a real call
 npm run verify    # types, tests and caller scripts
 ```
 
+To run the phone server, copy `.env.example` to `.env`, fill it in, then `npm start`. It needs a public address that Twilio can reach. `npm run check:claude` tries the real Claude on eight fixed sentences and times it.
+
 On Windows, clone into a short folder path. The TypeScript compiler fails when the full path is very long.
 
 ## Known limits
 
-- No phone call has been made yet. Speech recognition, accents, line noise and delay are untested.
+- No phone call has been made yet. Speech recognition, accents, line noise and delay are untested. Twilio's voice settings page lists no Nigerian English, so the line uses US English.
+- The real Claude has not been tried. Its speed inside the 2.5 second limit is unknown.
+- Calls live in one server's memory. If the server restarts, callers start again.
 - No clinical review. The rules follow the labels and are stricter in places, but that is a builder's reading.
 - The Pidgin has not been checked by a second fluent speaker.
 - Six medicines only. Many callers will be told to see a pharmacist.

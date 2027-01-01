@@ -25,6 +25,13 @@ export const LINES = {
   changed: { en: 'Thank you for telling me. That changes my answer.', pcm: 'Thank you say you tell me. That one change my answer.' },
   askSms: { en: 'Should I send you a text message with all this, to show at the chemist?', pcm: 'Make I send you text message with everything, so you go show the chemist?' },
   askCheckBack: { en: 'Can I call you back over the next 3 days to ask how you are?', pcm: 'I fit call you back inside the next 3 days to ask how body dey?' },
+  askHeard: { en: 'Did you hear all of that? Say no and I will repeat it.', pcm: 'You hear everything? Talk no make I talk am again.' },
+  repeat: { en: 'I will say it again.', pcm: 'Make I talk am again.' },
+  trouble: { en: 'Sorry, something went wrong on my side. Please say that again.', pcm: 'Sorry, something spoil for my side. Abeg talk am again.' },
+  timeUp: {
+    en: 'I have to end this call now. Please call again. If you feel very sick, go to a hospital now.',
+    pcm: 'I must end this call now. Abeg call again. If body dey do you badly, go hospital now.',
+  },
   goodbye: {
     en: 'Thank you for calling. If anything gets worse, go to a clinic straight away. Goodbye.',
     pcm: 'Thank you say you call. If e worse, go clinic sharp sharp. Bye bye.',

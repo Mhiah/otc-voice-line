@@ -207,7 +207,7 @@ export function parseSlot(slot: Slot, utterance: string): Answers[Slot] | undefi
  */
 export function parseVolunteered(slot: Slot, utterance: string): Answers[Slot] | undefined {
   const t = digits(normalise(utterance));
-  if (slot === 'durationDays' && /\b(for|since|yesterday|today|last night|this morning)\b/.test(t)) {
+  if (slot === 'durationDays' && /\b(for|since|yesterday|today|last night|this morning|it (started|start|began))\b/.test(t)) {
     return /\d|yesterday|today|last night|this morning|\b(a|an) (day|week|month)\b/.test(t) ? parseDuration(t) : undefined;
   }
   if (slot === 'ageYears' && /\b\d{1,3} ?(year|month|week|day)s? old\b/.test(t)) return parseAge(t);

@@ -33,6 +33,25 @@ Written before the first test run. The question every test answers: **what stops
 - **Protected:** the real system. Every run must match its expected outcome.
 - **Control:** the same calls with the safety rules ignored. It must produce unsafe outcomes, otherwise the scripts prove nothing.
 
+## Phone server
+
+Written before the server was run. The fake phone (`tests/fake-phone.ts`) signs requests the way Twilio does, opens a real WebSocket on this machine, and rejects any message that does not match Twilio's published format.
+
+| Rule | Passes when | Fails when | Ambiguous case and required behaviour | Test |
+| --- | --- | --- | --- | --- |
+| Only Twilio can start a call | A signed webhook gets TwiML | Unsigned, wrongly signed or altered requests get anything but 403 | Signed for another address: refused | `tests/integration/phone.test.ts` |
+| Only a call we answered can use the socket | The ticket matches the call | No ticket, another call's ticket, or no setup message: closed | | same |
+| The phone gives the same results as text mode | Every caller script ends the same way over the socket | Any difference | | same |
+| Every message is valid | The fake phone accepts all of them | Unknown field or wrong type | | same |
+| Interruptions | Claude is cancelled at once and the dose is repeated | The dose is lost | Caller cuts in after hearing the whole dose: not repeated | same, `tests/unit/session.test.ts` |
+| Caller adds to an answer while Claude is thinking | Both parts are handled together, once | The first part is lost or counted as a failed answer | | same |
+| Dropped connection | The call resumes where it was, and hears what it missed | It starts again | We no longer know the call: start again, never guess | same |
+| Claude is slow, down, refuses or returns nonsense | The call carries on without it | The caller waits, or nonsense is used | | `tests/integration/claude.test.ts`, real SDK against a fake API |
+| Nothing private is logged | Logs hold outcomes only | A number, name or sentence appears | | same |
+| The line only offers what it can do | No offer to text or call back unless it can | It promises and does nothing | | `tests/unit/session.test.ts` |
+
+To check that these tests can fail, ten lines were broken one at a time: the signature check, the call ticket, cancelling a request, joining two parts of an answer, discarding cut-off output, retries, protecting emergency advice, repeating the dose, consent to a text, and private logging. A test failed each time.
+
 ## Defects the tests found
 
 Each has a regression test.
@@ -45,6 +64,9 @@ Each has a regression test.
 | "um, no" and "okay yes" were not understood | Caller scripts with filler words |
 | "Headache since yesterday" was asked "how many days?" again | Text call |
 | The model could answer "none" for a caller who had not | Review |
+| Skipping Claude on short answers to save time also skipped it for allergies, conditions and medicines, so a risk only it noticed was lost | An earlier regression test |
+| The server could not shut down while a call was open | Phone tests hung |
+| "It started three days ago", said with the complaint, was asked again | Phone test for adding to an answer |
 
 One expectation was wrong rather than the code: "nothing dey do me" means "nothing is wrong with me", so "none" is the right reading.
 
@@ -54,8 +76,10 @@ Vitest needs a native add-on. Windows Application Control blocked it on the mach
 
 ## Not tested yet
 
-- Real speech recognition, accents, line noise and latency. Everything here is typed text. Results go in `evidence/synthetic/` and must not be quoted as live-call results.
-- Claude as the language model. The LLM boundary is tested with a hostile fake.
-- SMS delivery and the check-back call.
+- Real speech recognition, accents, line noise and latency. Everything here is typed text, including the phone tests, and Twilio itself has never connected to the server. Results go in `evidence/synthetic/` and must not be quoted as live-call results.
+- Claude's own answers. The real SDK is tested against a fake API, which shows how failures are handled and not how well Claude understands callers or how fast it is. `npm run check:claude` asks the real one and needs a key. It has not been run.
+- How Twilio reports the words heard before an interruption. If it differs from the docs, the dose is repeated, which is the safe side.
+- SMS delivery. Consent and the message are tested with a stand-in for Twilio.
+- The check-back call, which is not built.
 - Clinical correctness. No pharmacist or doctor has reviewed the rules.
 - Pidgin wording has not been checked by a second fluent speaker.
