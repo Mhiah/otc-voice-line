@@ -1,0 +1,33 @@
+{
+  "name": "otc-voice-line",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A phone line that asks safety questions before suggesting an over-the-counter medicine. Placeholder name.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "chat": "node src/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "coverage": "node --test --experimental-test-coverage \"--test-coverage-include=src/**\" \"tests/**/*.test.ts\"",
+    "replay": "node scripts/replay.ts",
+    "check:greenbook": "node scripts/greenbook.ts --check",
+    "verify": "npm run typecheck && npm test && npm run replay"
+  },
+  "dependencies": {
+    "xstate": "^5.33.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "expect": "30.5.2",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mhiah/otc-voice-line.git"
+  }
+}

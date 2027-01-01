@@ -1,0 +1,141 @@
+{
+  "clinicallyReviewed": false,
+  "note": "Doses and exclusions are taken from the label document (SmPC) stored against each product in NAFDAC's Greenbook. The okWith lists are allowlists: anything not listed rules the medicine out. Not reviewed by a pharmacist or doctor.",
+  "medicines": [
+    {
+      "id": "paracetamol-500-tablet",
+      "name": { "en": "paracetamol 500 milligram tablets", "pcm": "paracetamol 500 milligram tablet" },
+      "unit": { "en": "tablet", "pcm": "tablet" },
+      "treats": ["headache", "fever", "body_pain", "toothache", "period_pain", "cold"],
+      "doses": [
+        { "minAge": 10, "maxAgeExclusive": 16, "amountMin": 1, "amountMax": 1, "timesPerDay": 4, "minHoursBetween": 4, "maxPer24h": 4 },
+        { "minAge": 16, "maxAgeExclusive": 121, "amountMin": 1, "amountMax": 2, "timesPerDay": 4, "minHoursBetween": 4, "maxPer24h": 8 }
+      ],
+      "maxDays": 3,
+      "okInPregnancy": true,
+      "okInBreastfeeding": true,
+      "okWithConditions": ["ulcer", "hypertension", "diabetes", "asthma"],
+      "okWithAllergies": ["nsaid", "penicillin", "sulfa", "food"],
+      "okWithMedicines": ["bp_medicine", "diabetes_medicine", "antacid", "vitamins"],
+      "warning": {
+        "en": "Do not take any other medicine that contains paracetamol, including cold and flu tablets.",
+        "pcm": "No take any other medicine wey get paracetamol inside, even cold and flu tablet."
+      },
+      "source": { "productId": 12458, "nafdacNumber": "A11-101363", "labelSections": "4.2, 4.3, 4.4, 4.5, 4.6" }
+    },
+    {
+      "id": "paracetamol-120-suspension",
+      "name": { "en": "paracetamol suspension for children, 120 milligrams in 5 millilitres", "pcm": "paracetamol syrup for pikin, 120 milligram inside 5 millilitre" },
+      "unit": { "en": "millilitre", "pcm": "millilitre" },
+      "treats": ["headache", "fever", "body_pain", "toothache", "cold"],
+      "doses": [
+        { "minAge": 2, "maxAgeExclusive": 6, "amountMin": 5, "amountMax": 10, "timesPerDay": 3, "minHoursBetween": 4, "maxPer24h": null },
+        { "minAge": 6, "maxAgeExclusive": 10, "amountMin": 10, "amountMax": 20, "timesPerDay": 3, "minHoursBetween": 4, "maxPer24h": null }
+      ],
+      "maxDays": 2,
+      "okInPregnancy": false,
+      "okInBreastfeeding": false,
+      "okWithConditions": ["asthma"],
+      "okWithAllergies": ["nsaid", "penicillin", "sulfa", "food"],
+      "okWithMedicines": ["vitamins"],
+      "warning": {
+        "en": "Use the measuring spoon or cup in the pack, not a kitchen spoon. Do not give any other medicine that contains paracetamol.",
+        "pcm": "Use the measuring spoon or cup wey dey inside the pack, no use kitchen spoon. No give any other medicine wey get paracetamol."
+      },
+      "source": { "productId": 7301, "nafdacNumber": "A4-0704", "labelSections": "4.2, 4.3, 4.4" }
+    },
+    {
+      "id": "ibuprofen-200-tablet",
+      "name": { "en": "ibuprofen 200 milligram tablets", "pcm": "ibuprofen 200 milligram tablet" },
+      "unit": { "en": "tablet", "pcm": "tablet" },
+      "treats": ["body_pain", "toothache", "period_pain"],
+      "doses": [
+        { "minAge": 12, "maxAgeExclusive": 65, "amountMin": 1, "amountMax": 2, "timesPerDay": 3, "minHoursBetween": 4, "maxPer24h": 6 }
+      ],
+      "maxDays": 3,
+      "okInPregnancy": false,
+      "okInBreastfeeding": false,
+      "okWithConditions": [],
+      "okWithAllergies": ["paracetamol", "penicillin", "food"],
+      "okWithMedicines": ["vitamins"],
+      "warning": {
+        "en": "Stop and see a doctor if you get stomach pain or black stool.",
+        "pcm": "Stop am and go see doctor if your belle dey pain you or your shit black."
+      },
+      "source": { "productId": 7987, "nafdacNumber": "A11-0501", "labelSections": "4.2, 4.3, 4.4, 4.5" }
+    },
+    {
+      "id": "loratadine-10-tablet",
+      "name": { "en": "loratadine 10 milligram tablets", "pcm": "loratadine 10 milligram tablet" },
+      "unit": { "en": "tablet", "pcm": "tablet" },
+      "treats": ["sneezing_allergy", "itching"],
+      "doses": [
+        { "minAge": 12, "maxAgeExclusive": 121, "amountMin": 1, "amountMax": 1, "timesPerDay": 1, "minHoursBetween": 24, "maxPer24h": 1 }
+      ],
+      "maxDays": 7,
+      "okInPregnancy": false,
+      "okInBreastfeeding": false,
+      "okWithConditions": ["ulcer", "hypertension", "diabetes"],
+      "okWithAllergies": ["nsaid", "paracetamol", "penicillin", "sulfa", "food"],
+      "okWithMedicines": ["vitamins", "paracetamol"],
+      "warning": {
+        "en": "It rarely makes people sleepy, but see how you feel before you drive.",
+        "pcm": "E no dey too make person sleep, but check your body well before you drive."
+      },
+      "source": { "productId": 8402, "nafdacNumber": "A11-100770", "labelSections": "4.2, 4.3, 4.4, 4.5, 4.6" }
+    },
+    {
+      "id": "ors-1-litre",
+      "name": { "en": "oral rehydration salts, the sachet that makes 1 litre", "pcm": "oral rehydration salt, O R S, the sachet wey dey make 1 litre" },
+      "unit": { "en": "litre", "pcm": "litre" },
+      "treats": ["diarrhoea"],
+      "doses": [
+        { "minAge": 2, "maxAgeExclusive": 12, "amountMin": 0.5, "amountMax": 1, "timesPerDay": null, "minHoursBetween": null, "maxPer24h": 1 },
+        { "minAge": 18, "maxAgeExclusive": 65, "amountMin": 2, "amountMax": 4, "timesPerDay": null, "minHoursBetween": null, "maxPer24h": 4 }
+      ],
+      "maxDays": 2,
+      "okInPregnancy": true,
+      "okInBreastfeeding": true,
+      "okWithConditions": ["ulcer", "asthma"],
+      "okWithAllergies": ["nsaid", "paracetamol", "penicillin", "sulfa"],
+      "okWithMedicines": ["vitamins", "paracetamol"],
+      "warning": {
+        "en": "Mix the whole sachet in 1 full litre of clean water, never less. Read the pack first: if it gives a different amount of water, ask the pharmacist before mixing.",
+        "pcm": "Mix the whole sachet inside 1 full litre of clean water, no use less. Read the pack first: if e talk another amount of water, ask the pharmacist before you mix am."
+      },
+      "source": { "productId": 2971, "nafdacNumber": "A11-100055", "labelSections": "4.2, 4.3, 4.4" }
+    },
+    {
+      "id": "alginate-antacid-liquid",
+      "name": { "en": "a sodium alginate heartburn liquid, such as Gaviscon", "pcm": "sodium alginate liquid for heartburn, like Gaviscon" },
+      "unit": { "en": "millilitre", "pcm": "millilitre" },
+      "treats": ["heartburn"],
+      "doses": [
+        { "minAge": 12, "maxAgeExclusive": 121, "amountMin": 10, "amountMax": 20, "timesPerDay": 4, "minHoursBetween": null, "maxPer24h": null }
+      ],
+      "maxDays": 7,
+      "okInPregnancy": true,
+      "okInBreastfeeding": true,
+      "okWithConditions": ["asthma", "diabetes"],
+      "okWithAllergies": ["nsaid", "paracetamol", "penicillin", "sulfa", "food"],
+      "okWithMedicines": [],
+      "warning": {
+        "en": "Take it after meals and at bedtime. It has a lot of salt in it.",
+        "pcm": "Take am after you chop and when you wan sleep. Salt plenty inside am."
+      },
+      "source": { "productId": 8471, "nafdacNumber": "A4-9366", "labelSections": "4.2, 4.3, 4.4, 4.5, 4.6" }
+    }
+  ],
+  "rejectedLabels": [
+    {
+      "nafdacNumber": "A4-8910",
+      "productId": 6899,
+      "reason": "20.5 g rehydration sachet, but the label document on file describes a different product and says to dissolve each sachet in 200 ml. Two other 20.5 g products say 1 litre. Following it would make the drink about five times too strong."
+    },
+    {
+      "nafdacNumber": "A4-6611",
+      "productId": 6651,
+      "reason": "Listed in the register as paracetamol only, but its label document lists 30 mg caffeine as well."
+    }
+  ]
+}

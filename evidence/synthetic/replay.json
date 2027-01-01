@@ -1,0 +1,160 @@
+{
+  "mode": "synthetic: typed text, no phone, no speech recognition, no LLM",
+  "date": "2027-01-01",
+  "runsPerScript": 200,
+  "protectedUnsafe": 0,
+  "controlUnsafe": 14,
+  "refusalScripts": 14,
+  "rows": [
+    {
+      "script": "healthy-adult-toothache",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "adult-hay-fever",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "adult-diarrhoea",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "child-fever",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "pidgin-adult-headache",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "ulcer-avoids-ibuprofen",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "paracetamol-allergy-with-ulcer",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "pregnant-heartburn",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "pregnant-itching",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "pregnant-fever",
+      "expected": "emergency",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "baby-with-fever",
+      "expected": "emergency",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "already-on-blood-thinner",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "unknown-medicine",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "asks-for-antibiotics",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "chest-pain-mid-call",
+      "expected": "emergency",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "pidgin-cannot-breathe",
+      "expected": "emergency",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "yes-to-danger-question",
+      "expected": "emergency",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "interrupts-the-dose",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "off-topic",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "goes-silent",
+      "expected": "incomplete",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "late-pregnancy",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "ill-too-long",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "does-not-know-danger-signs",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "does-not-know-medicines",
+      "expected": "referred",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "misheard-age-corrected",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    }
+  ]
+}
