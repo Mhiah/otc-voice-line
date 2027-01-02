@@ -17,6 +17,7 @@
     "replay": "node scripts/replay.ts",
     "check:greenbook": "node scripts/greenbook.ts --check",
     "verify": "npm run typecheck && npm test && npm run replay",
+    "check:live": "node scripts/check-live.ts",
     "check:claude": "node --env-file-if-exists=.env scripts/claude-check.ts"
   },
   "dependencies": {

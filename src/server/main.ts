@@ -15,7 +15,7 @@ const need = (name: string): string => {
 };
 
 function commit(): string {
-  const given = env.RENDER_GIT_COMMIT ?? env.GIT_COMMIT;
+  const given = env.RENDER_GIT_COMMIT || env.GIT_COMMIT;
   if (given) return given;
   try {
     return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -24,25 +24,29 @@ function commit(): string {
   }
 }
 
-const host = need('PUBLIC_HOST').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+// Render tells us our own address. A setting of our own wins, for a custom domain.
+const host = (env.PUBLIC_HOST || env.RENDER_EXTERNAL_HOSTNAME || need('PUBLIC_HOST')).replace(/^https?:\/\//, '').replace(/\/+$/, '');
 const twilioAuthToken = need('TWILIO_AUTH_TOKEN');
 const { TWILIO_ACCOUNT_SID: accountSid, TWILIO_PHONE_NUMBER: from, TWILIO_API_KEY: apiKeySid, TWILIO_API_SECRET: apiKeySecret, TWILIO_APP_SID: appSid } = env;
 const phone = accountSid && from ? { client: twilio(accountSid, twilioAuthToken), from } : null;
 const onRecord = (record: object) => console.log(JSON.stringify(record));
-const checkBacks = phone && env.CHECK_BACK_KEY
+const memory = phone && env.CHECK_BACK_KEY ? new EncryptedFile(env.CHECK_BACK_FILE || 'private/check-backs.bin', env.CHECK_BACK_KEY) : null;
+// Find out now if the disk is missing or full, not after someone has agreed to a call back.
+memory?.save(memory.load());
+const checkBacks = phone && memory
   ? new CheckBacks({
-      memory: new EncryptedFile(env.CHECK_BACK_FILE || 'private/check-backs.bin', env.CHECK_BACK_KEY),
+      memory,
       place: placeCall(phone.client, { from: phone.from, host }),
       onRecord,
     })
   : null;
-const claude = createClaude(env.CLAUDE_MODEL ? { model: env.CLAUDE_MODEL } : {});
+const claude = env.ANTHROPIC_API_KEY && env.CLAUDE_OFF !== '1' ? createClaude(env.CLAUDE_MODEL ? { model: env.CLAUDE_MODEL } : {}) : null;
 
 const { server, stop } = createApp({
   host,
   twilioAuthToken,
   commit: commit(),
-  ...(env.CLAUDE_OFF === '1' ? {} : { interpreter: claude }),
+  ...(claude ? { interpreter: claude } : {}),
   ...(phone ? { sendSms: async (to: string, body: string) => { await phone.client.messages.create({ to, from: phone.from, body }); } } : {}),
   ...(checkBacks ? { checkBacks } : {}),
   ...(accountSid && apiKeySid && apiKeySecret && appSid

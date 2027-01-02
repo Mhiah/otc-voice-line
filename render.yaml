@@ -1,0 +1,38 @@
+# Render reads this file to set up the server. See docs/hosting.md.
+# Nothing secret goes here: "sync: false" means Render asks for the value instead.
+services:
+  - type: web
+    name: otc-voice-line
+    runtime: node
+    region: virginia # Twilio's own servers are here too
+    plan: 0.5c-512mb
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server/main.ts
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # only after every GitHub check is green
+    disk:
+      name: check-backs
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: TWILIO_API_KEY
+        sync: false
+      - key: TWILIO_API_SECRET
+        sync: false
+      - key: TWILIO_APP_SID
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CHECK_BACK_KEY
+        generateValue: true
+      - key: CHECK_BACK_FILE
+        value: /var/data/check-backs.bin
+      - key: BROWSER_CALLS_PER_HOUR
+        value: 60

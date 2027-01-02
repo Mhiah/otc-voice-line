@@ -35,6 +35,8 @@ export interface AppOptions {
   maxCalls?: number;
   setupMs?: number;
   reconnectMs?: number;
+  /** How long stopping may wait for texts that are still being sent. */
+  stopMs?: number;
 }
 
 const PATHS = new Set(['/voice', '/relay-ended', '/check-back', '/check-back-status']);
@@ -73,6 +75,7 @@ type AnyCall = Pick<RelayCall, 'receive' | 'attach' | 'detach' | 'finish'>;
 export function createApp(o: AppOptions): App {
   const calls = new Map<string, { call: AnyCall; greeting: string; socket: WebSocket | null; grace?: NodeJS.Timeout }>();
   const maxCalls = o.maxCalls ?? 20;
+  const texts = new Set<Promise<void>>();
   const page = loadPage(o);
   const passes = o.browser ? new BrowserPasses(o.browser) : null;
 
@@ -248,7 +251,10 @@ export function createApp(o: AppOptions): App {
             first: decision.kind === 'suggest' ? 'suggested' : decision.kind === 'refer' ? 'referred' : 'emergency',
           });
         }
-        if (sms && caller && o.sendSms) o.sendSms(caller, sms).catch(() => console.error('text message failed'));
+        if (sms && caller && o.sendSms) {
+          const text: Promise<void> = o.sendSms(caller, sms).catch(() => console.error('text message failed')).finally(() => texts.delete(text));
+          texts.add(text);
+        }
       },
     });
     return { call, greeting };
@@ -266,6 +272,10 @@ export function createApp(o: AppOptions): App {
         server.close(() => done());
         server.closeAllConnections();
       });
+      // The program exits after this, which would lose a text the caller agreed to.
+      let late: NodeJS.Timeout | undefined;
+      await Promise.race([Promise.all(texts), new Promise((done) => { late = setTimeout(done, o.stopMs ?? 10_000); })]);
+      clearTimeout(late);
     },
   };
 }

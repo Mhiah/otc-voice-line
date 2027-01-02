@@ -124,12 +124,15 @@ npm run verify    # types, tests and caller scripts
 
 To run the phone server, copy `.env.example` to `.env`, fill it in, then `npm start`. It needs a public address that Twilio can reach. The browser page is served at `/`, and its button works once the three browser settings in `.env` are filled in. `npm run check:claude` tries the real Claude on eight fixed sentences and times it.
 
+[docs/hosting.md](docs/hosting.md) compares two hosts, gives the steps for Render, and says what happens to calls when a new version goes live. Once it is online, `npm run check:live -- https://your-address` checks it from the outside without any keys.
+
 On Windows, clone into a short folder path. The TypeScript compiler fails when the full path is very long.
 
 ## Known limits
 
 - No phone or browser call has been made yet. Speech recognition, accents, line noise and delay are untested. Twilio's voice settings page lists no Nigerian English, so the line uses US English.
 - The real Claude has not been tried. Its speed inside the 2.5 second limit is unknown.
+- It is not hosted yet. The settings file for Render is ready and has been tried on one computer, not on Render.
 - Calls live in one server's memory. If the server restarts, callers start again. Check-backs do survive a restart, if the server has a permanent disk.
 - No check-back has rung a real phone. Twilio's voicemail detection can be wrong, which is why the greeting says nothing about health.
 - Anyone who picks up and says "yes, that was me" is believed.

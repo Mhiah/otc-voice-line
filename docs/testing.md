@@ -78,6 +78,22 @@ Written before its tests were run.
 | The caller always knows where they stand | Every failure has its own message and a way to try again | A dead button, or a broken call shown as finished | Cut off half way: says so, never "ended" | `tests/e2e/page.test.ts`, real Chrome, with a stand-in for Twilio's SDK |
 | Anyone can use it | Works by keyboard, from 360 px wide, with buttons at least 44 px tall | It does not | | same |
 
+## Hosting
+
+The real program is started with only the settings the host gives, then stopped and started again on the same disk.
+
+| Rule | Passes when | Fails when | Ambiguous case and required behaviour | Test |
+| --- | --- | --- | --- | --- |
+| It starts from the host's settings alone | Address and commit come from the host | It needs something from this computer | A setting left blank: the same as not set | `tests/integration/deploy.test.ts` |
+| It only claims what it has | `/health` shows Claude, call backs and browser calls as off without their keys | It says on | | same |
+| Promised call backs survive a restart | The saved file is read back | It is lost | Wrong key: refuse to start and leave the file alone | same |
+| A bad disk is found at the start | It refuses to start | The first caller who says yes is forgotten | | same |
+| A text already agreed to is sent before stopping | It is sent | It is lost in the restart | It never finishes: give up after 10 seconds | same |
+| The settings file matches the program | Every setting is listed, and no secret is in it | One is missing or written down | | same |
+| The live check can fail | Passes for our server, fails for the wrong commit or no answer | It always passes | | same |
+
+With production packages only, on one Windows computer with Node 26: 133 MB of memory with 20 calls at once, and replies in under 60 ms. Claude was off and no sound was involved.
+
 ## Checking the checks
 
 To check that the phone tests can fail, ten lines were broken one at a time: the signature check, the call ticket, cancelling a request, joining two parts of an answer, discarding cut-off output, retries, protecting emergency advice, repeating the dose, consent to a text, and private logging. A test failed each time.
@@ -99,6 +115,9 @@ Each has a regression test.
 | Skipping Claude on short answers to save time also skipped it for allergies, conditions and medicines, so a risk only it noticed was lost | An earlier regression test |
 | The server could not shut down while a call was open | Phone tests hung |
 | "It started three days ago", said with the complaint, was asked again | Phone test for adding to an answer |
+| A text the caller had agreed to was lost if the server stopped at that moment | Hosting test |
+| `/health` said Claude was on when there was no key | Hosting test |
+| A disk that could not be written was only noticed when someone agreed to a call back | Hosting test |
 | Test defect: the calling-hours checks could never fail, because the scheduler survives errors from the function they ran in | Breaking the code on purpose |
 | Test defect: the stolen-ticket test was refused for another reason, because nobody was on the line | Breaking the code on purpose |
 
@@ -110,6 +129,7 @@ Vitest needs a native add-on. Windows Application Control blocked it on the mach
 
 ## Not tested yet
 
+- Render itself. The program and settings file are tested here, but nothing has been deployed.
 - Real speech recognition, accents, line noise and latency. Everything here is typed text, including the phone tests, and Twilio itself has never connected to the server. Results go in `evidence/synthetic/` and must not be quoted as live-call results.
 - Claude's own answers. The real SDK is tested against a fake API, which shows how failures are handled and not how well Claude understands callers or how fast it is. `npm run check:claude` asks the real one and needs a key. It has not been run.
 - How Twilio reports the words heard before an interruption. If it differs from the docs, the dose is repeated, which is the safe side.
