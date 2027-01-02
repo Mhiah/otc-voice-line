@@ -2,6 +2,8 @@
 
 *Placeholder name. The final name is still to be chosen.*
 
+![Painting of a mother with her child on her back, talking on a phone beside a street kiosk. The words say: Ask before you buy medicine.](web/art/share.jpg)
+
 [![CI](https://github.com/Mhiah/otc-voice-line/actions/workflows/ci.yml/badge.svg)](https://github.com/Mhiah/otc-voice-line/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Mhiah/otc-voice-line/actions/workflows/codeql.yml/badge.svg)](https://github.com/Mhiah/otc-voice-line/actions/workflows/codeql.yml)
 
@@ -16,7 +18,7 @@ A phone line for Nigeria. You say what is wrong, in English or Pidgin. It asks t
 | What you'll see | Time | Where |
 | --- | --- | --- |
 | The full conversation, typed instead of spoken | 2 min | `npm ci`, then `npm run chat` |
-| Every safety check, with no keys or account | 2 min | `npm ci`, then `npm run verify` |
+| Every safety check, with no keys or account | 2 min | `npm ci`, then `npm run verify` (needs Google Chrome installed) |
 | The same checks already run on GitHub | 1 min | [CI runs](https://github.com/Mhiah/otc-voice-line/actions/workflows/ci.yml) |
 | The list of medicines and where each dose comes from | 2 min | [data/medicines.json](data/medicines.json) |
 
@@ -62,6 +64,17 @@ It remembers your number, language, complaint, which medicine it told you about,
 6. If the connection drops, the call resumes where it was.
 
 Ask "what version are you?" and the line reads out its git commit. `/health` shows the same one. Logs hold outcomes only, never a number or anything said.
+
+## Calling from a browser
+
+The server also has a web page with one Start call button, for anyone who cannot ring a US number.
+
+1. The page asks the server for a pass. Each pass lasts 15 minutes, works for one call, and can only reach this line. There is an hourly limit.
+2. Twilio's own browser library carries the sound. The rest of the call is the same as on a phone.
+3. Two painted ribbons move with your voice and the line's voice. Every failure, such as a blocked microphone, says what happened and how to try again.
+4. A browser has no phone number, so there is no text and no call back.
+
+It has been tested in Chrome with a stand-in for Twilio, not with a real call.
 
 ## What keeps it safe
 
@@ -109,13 +122,13 @@ npm run chat      # talk to it; /interrupt and /silence simulate a real call
 npm run verify    # types, tests and caller scripts
 ```
 
-To run the phone server, copy `.env.example` to `.env`, fill it in, then `npm start`. It needs a public address that Twilio can reach. `npm run check:claude` tries the real Claude on eight fixed sentences and times it.
+To run the phone server, copy `.env.example` to `.env`, fill it in, then `npm start`. It needs a public address that Twilio can reach. The browser page is served at `/`, and its button works once the three browser settings in `.env` are filled in. `npm run check:claude` tries the real Claude on eight fixed sentences and times it.
 
 On Windows, clone into a short folder path. The TypeScript compiler fails when the full path is very long.
 
 ## Known limits
 
-- No phone call has been made yet. Speech recognition, accents, line noise and delay are untested. Twilio's voice settings page lists no Nigerian English, so the line uses US English.
+- No phone or browser call has been made yet. Speech recognition, accents, line noise and delay are untested. Twilio's voice settings page lists no Nigerian English, so the line uses US English.
 - The real Claude has not been tried. Its speed inside the 2.5 second limit is unknown.
 - Calls live in one server's memory. If the server restarts, callers start again. Check-backs do survive a restart, if the server has a permanent disk.
 - No check-back has rung a real phone. Twilio's voicemail detection can be wrong, which is why the greeting says nothing about health.
@@ -132,4 +145,4 @@ Nothing yet. Only bugs that have been reproduced will be listed here.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). The fonts in `web/fonts` are Knewave and Atkinson Hyperlegible, under the licences beside them. Icons are from [Font Awesome Free](https://fontawesome.com/license/free). The paintings were made with AI.

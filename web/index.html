@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask before you buy medicine | otc-voice-line</title>
+  <meta name="description" content="Say what is wrong, in English or Pidgin. Safety questions come first, then a medicine, a clinic or a hospital.">
+  <meta name="theme-color" content="#04502f">
+  <link rel="canonical" href="https://{{HOST}}/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="otc-voice-line">
+  <meta property="og:title" content="Ask before you buy medicine">
+  <meta property="og:description" content="Say what is wrong, in English or Pidgin. Safety questions come first, then a medicine, a clinic or a hospital.">
+  <meta property="og:url" content="https://{{HOST}}/">
+  <meta property="og:locale" content="en_NG">
+  <meta property="og:image" content="https://{{HOST}}/art/share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Painting of a mother with her child on her back, talking on a phone beside a street kiosk. The words say: Ask before you buy medicine.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/fonts/knewave-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/page.css">
+  <script src="/voice-sdk.js" defer></script>
+  <script src="/page.js" type="module"></script>
+</head>
+<body data-state="ready">
+  <!-- Icons: Font Awesome Free 7 by @fontawesome, https://fontawesome.com/license/free (CC BY 4.0) -->
+  {{ICONS}}
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <picture class="street">
+        <source media="(min-width: 800px) and (min-aspect-ratio: 11/10)" srcset="/art/street-wide.webp">
+        <img src="/art/street-tall.webp" alt="" fetchpriority="high">
+      </picture>
+
+      <header>
+        <span class="logo">otc-voice-line</span>
+        <a class="code" href="https://github.com/Mhiah/otc-voice-line"><svg aria-hidden="true"><use href="#i-code"/></svg>Source code</a>
+      </header>
+
+      <div class="words">
+        <h1 id="title">Ask before you buy medicine</h1>
+        <p class="sub">English or Pidgin. Safety questions first.</p>
+        <p class="status" id="status" role="status">Ready</p>
+        <p class="message" id="message" aria-live="polite"></p>
+      </div>
+
+      <div class="talk" id="talking" hidden>
+        <p class="clock" id="clock" role="timer" aria-label="Call length">0:00</p>
+        <svg class="ribbons" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+          <path id="ribbon-line" d="M0 170H1000"/>
+          <path id="ribbon-you" d="M0 130H1000"/>
+        </svg>
+        <p class="key"><span class="you">Your voice</span><span class="line">The line</span></p>
+      </div>
+
+      <div class="actions">
+        <button class="sign" id="start" type="button"><svg aria-hidden="true"><use href="#i-phone"/></svg><span id="start-label">Start call</span></button>
+        <div class="pair" id="controls" hidden>
+          <button class="sign green" id="mute" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-mic" id="mute-icon"/></svg><span id="mute-label">Mute</span></button>
+          <button class="sign blue" id="end" type="button"><svg aria-hidden="true"><use href="#i-hang-up"/></svg>End call</button>
+        </div>
+        <p class="note">Your browser will ask for the microphone. A call can last up to 10 minutes.</p>
+        <noscript><p class="note">This page needs JavaScript to make a call.</p></noscript>
+      </div>
+    </section>
+
+    <p class="warning"><svg aria-hidden="true"><use href="#i-hospital"/></svg><span><strong>Very sick? Go to the nearest hospital now.</strong> Do not wait for this line.</span></p>
+
+    <section class="try" aria-labelledby="try-title">
+      <h2 id="try-title">Try saying</h2>
+      <ul>
+        <li class="pink"><img src="/art/toothache.webp" alt="" loading="lazy" width="720" height="720"><div><h3>“I have a toothache”</h3><p>It asks the safety questions, then decides.</p></div></li>
+        <li class="sky"><img src="/art/chest.webp" alt="" loading="lazy" width="720" height="720"><div><h3>“My chest is paining me”</h3><p>It sends you to hospital and names no medicine.</p></div></li>
+        <li class="yellow"><img src="/art/refuse.webp" alt="" loading="lazy" width="720" height="720"><div><h3>“Give me amoxicillin”</h3><p>It refuses. It never suggests antibiotics.</p></div></li>
+      </ul>
+    </section>
+
+    <section class="know" aria-labelledby="know-title">
+      <h2 id="know-title">Before you call</h2>
+      <div>
+        <div><h3>This is a test</h3><p>No pharmacist or doctor has reviewed its rules. Do not use it for real health decisions.</p></div>
+        <div><h3>Who hears you</h3><p>Twilio carries the call and turns speech into text. Claude helps read what you say.</p></div>
+        <div><h3>What we keep</h3><p>Only the outcome of the call, never your words.</p></div>
+        <div><h3>No text, no call back</h3><p>A browser has no phone number, so the line cannot reach you afterwards.</p></div>
+      </div>
+      <footer>Version {{COMMIT}}. Paintings made with AI.</footer>
+    </section>
+  </main>
+</body>
+</html>

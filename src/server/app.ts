@@ -11,6 +11,8 @@ import { SAY } from '../followup/script.ts';
 import { FollowUpSession } from '../followup/session.ts';
 import type { CheckBackRecord } from '../followup/session.ts';
 import type { AnonymousRecord, Interpreter } from '../flow/session.ts';
+import { BrowserPasses, PAGE_HEADERS, loadPage } from './browser.ts';
+import type { BrowserCalls } from './browser.ts';
 import { RelayCall } from './relay.ts';
 import type { Timings } from './relay.ts';
 import { apologyTwiml, connectTwiml, emptyTwiml, hangUpTwiml } from './twiml.ts';
@@ -25,6 +27,8 @@ export interface AppOptions {
   sendSms?: (to: string, body: string) => Promise<void>;
   /** Leave out if the line cannot call back. It then does not offer to. */
   checkBacks?: CheckBacks;
+  /** Leave out to keep the test page from making calls. */
+  browser?: BrowserCalls;
   /** Receives outcomes only, never what was said or who called. */
   onRecord?: (record: AnonymousRecord | CheckBackRecord) => void;
   timings?: Partial<Timings>;
@@ -69,6 +73,8 @@ type AnyCall = Pick<RelayCall, 'receive' | 'attach' | 'detach' | 'finish'>;
 export function createApp(o: AppOptions): App {
   const calls = new Map<string, { call: AnyCall; greeting: string; socket: WebSocket | null; grace?: NodeJS.Timeout }>();
   const maxCalls = o.maxCalls ?? 20;
+  const page = loadPage(o);
+  const passes = o.browser ? new BrowserPasses(o.browser) : null;
 
   /** Proves the socket belongs to a call whose signed webhook we answered. */
   const ticketFor = (callSid: string, checkBack = '') =>
@@ -86,7 +92,19 @@ export function createApp(o: AppOptions): App {
     try {
       const path = (req.url ?? '').split('?')[0]!;
       if (req.method === 'GET' && path === '/health') {
-        return reply(200, 'application/json', JSON.stringify({ ok: true, commit: o.commit, calls: calls.size, claude: Boolean(o.interpreter), checkBacks: Boolean(o.checkBacks) }));
+        return reply(200, 'application/json', JSON.stringify({ ok: true, commit: o.commit, calls: calls.size, claude: Boolean(o.interpreter), checkBacks: Boolean(o.checkBacks), browserCalls: Boolean(passes) }));
+      }
+      const file = req.method === 'GET' ? page.get(path) : undefined;
+      if (file) {
+        res.writeHead(200, { ...PAGE_HEADERS, 'content-type': file.type, 'cache-control': /^(font|image)\/(?!svg)/.test(file.type) ? 'public, max-age=86400' : 'no-cache' }).end(file.body);
+        return;
+      }
+      if (req.method === 'POST' && path === '/browser-token') {
+        // Browsers always send Origin with a POST, and other sites cannot fake it.
+        if (req.headers.origin !== `https://${o.host}`) return reply(403, 'text/plain', 'Forbidden');
+        if (!passes) return reply(503, 'text/plain', 'Browser calls are off');
+        const token = passes.give();
+        return token ? reply(200, 'application/json', JSON.stringify({ token })) : reply(429, 'text/plain', 'Too many calls');
       }
       if (req.method !== 'POST' || !PATHS.has(path)) return reply(404, 'text/plain', 'Not found');
 
@@ -119,6 +137,8 @@ export function createApp(o: AppOptions): App {
         }));
       }
       if (!form.CallSid) return reply(400, 'text/plain', 'Missing CallSid');
+      const fromBrowser = form.From?.startsWith('client:') ?? false;
+      if (fromBrowser && !passes?.accept(form.From!, form.CallSid)) return reply(200, 'text/xml', hangUpTwiml());
       if (calls.size >= maxCalls) return reply(200, 'text/xml', apologyTwiml());
       return reply(200, 'text/xml', connectTwiml({ host: o.host, ticket: ticketFor(form.CallSid) }));
     } catch {

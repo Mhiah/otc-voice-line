@@ -26,7 +26,7 @@ function commit(): string {
 
 const host = need('PUBLIC_HOST').replace(/^https?:\/\//, '').replace(/\/+$/, '');
 const twilioAuthToken = need('TWILIO_AUTH_TOKEN');
-const { TWILIO_ACCOUNT_SID: accountSid, TWILIO_PHONE_NUMBER: from } = env;
+const { TWILIO_ACCOUNT_SID: accountSid, TWILIO_PHONE_NUMBER: from, TWILIO_API_KEY: apiKeySid, TWILIO_API_SECRET: apiKeySecret, TWILIO_APP_SID: appSid } = env;
 const phone = accountSid && from ? { client: twilio(accountSid, twilioAuthToken), from } : null;
 const onRecord = (record: object) => console.log(JSON.stringify(record));
 const checkBacks = phone && env.CHECK_BACK_KEY
@@ -45,6 +45,9 @@ const { server, stop } = createApp({
   ...(env.CLAUDE_OFF === '1' ? {} : { interpreter: claude }),
   ...(phone ? { sendSms: async (to: string, body: string) => { await phone.client.messages.create({ to, from: phone.from, body }); } } : {}),
   ...(checkBacks ? { checkBacks } : {}),
+  ...(accountSid && apiKeySid && apiKeySecret && appSid
+    ? { browser: { accountSid, apiKeySid, apiKeySecret, appSid, maxPerHour: Number(env.BROWSER_CALLS_PER_HOUR || 60) } }
+    : {}),
   onRecord,
 });
 

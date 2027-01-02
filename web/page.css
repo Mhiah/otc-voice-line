@@ -1,0 +1,129 @@
+/* A hand-painted street sign. Fonts: Knewave and Atkinson Hyperlegible, SIL Open Font License 1.1. */
+@font-face { font-family: Knewave; font-display: swap; src: url("/fonts/knewave-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 400; font-display: swap; src: url("/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: Atkinson; font-weight: 700; font-display: swap; src: url("/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); }
+
+:root { --green: #04502f; --ink: #03291a; --pink: #d9136b; --sky: #46acf5; --yellow: #ffd60a; --chalk: #fffaf0; --brush: Knewave, "Comic Sans MS", cursive; --edge: clamp(18px, 4vw, 56px); }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--green); color: var(--chalk); font: 400 1.0625rem/1.5 Atkinson, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2, h3, .logo, .status, .clock, .sign { font-family: var(--brush); font-weight: 400; }
+svg { width: 1.1em; height: 1.1em; flex: none; fill: currentColor; }
+:focus-visible { outline: 4px solid var(--yellow); outline-offset: 4px; }
+
+/* Brush marks over any flat colour. */
+.hero, .sign, .warning, .try, .try li, .know { background-image: url("/art/paint.webp"); background-size: 512px; background-blend-mode: soft-light; }
+
+.hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: max(calc(100svh - 88px), 560px, 135vw); background-color: var(--green); }
+.street img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 42% 0; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px var(--edge); }
+.logo { font-size: 1.3rem; }
+.code { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-weight: 700; text-underline-offset: 4px; }
+
+.words { padding: 4px var(--edge) 0; }
+h1 { font-size: min(15.2vw, 7.2svh); line-height: .98; transform: rotate(-3deg); transform-origin: 0 100%; text-wrap: balance; }
+.sub { margin-top: 14px; font-size: min(1.0625rem, 4.2vw); font-weight: 700; }
+.status { font-size: min(17vw, 7rem); line-height: 1; }
+.message { max-width: 32ch; margin-top: 14px; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+[data-state="ready"] :is(.status, .message), [data-state="talking"] .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body:not([data-state="ready"]) :is(h1, .sub, .note) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.actions { display: grid; gap: 12px; margin-top: auto; padding: 20px var(--edge) 18px; }
+.note { font-weight: 700; text-align: center; text-wrap: balance; }
+.sign { position: relative; display: flex; align-items: center; justify-content: center; gap: .4em; min-height: 84px; padding: 10px 28px; border: 4px solid var(--chalk); border-radius: 10px; background-color: var(--pink); color: var(--chalk); font-size: 2.5rem; line-height: 1; cursor: pointer; transform: rotate(-1.5deg); box-shadow: 0 7px 0 rgb(3 41 26 / .55); transition: transform .15s, box-shadow .15s; }
+.sign svg { width: .8em; height: .8em; }
+/* The nails that hold the board up. */
+.sign::before, .sign::after { content: ""; position: absolute; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--chalk); }
+.sign::before { left: 10px; }
+.sign::after { right: 10px; }
+.sign:hover { transform: rotate(0); }
+.sign:active { transform: translateY(5px); box-shadow: 0 2px 0 rgb(3 41 26 / .55); }
+.sign:disabled { cursor: progress; transform: none; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pair .sign { min-height: 92px; padding: 10px; font-size: clamp(1.4rem, 6.6vw, 2.2rem); }
+.pair .sign:last-child { transform: rotate(1.5deg); }
+.green { background-color: var(--green); }
+.blue { background-color: var(--sky); color: var(--ink); }
+.sign[aria-pressed="true"] { background-color: var(--yellow); color: var(--ink); }
+
+/* During a call the whole street is painted over in pink. */
+[data-state="talking"] .hero { background-color: var(--pink); }
+[data-state="talking"] .street { display: none; }
+[data-state="talking"] .words { order: 1; padding-block: 8px; }
+[data-state="talking"] .message { max-width: 40ch; margin: 0 auto; font-size: 1.125rem; text-align: center; text-wrap: balance; }
+[data-state="talking"] .actions { order: 2; margin-top: 0; }
+.talk { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.clock { font-size: min(35vw, 26svh); line-height: 1; letter-spacing: .03em; transform: rotate(-3deg); font-variant-numeric: tabular-nums; }
+.ribbons { width: 100%; height: clamp(130px, 25svh, 260px); overflow: visible; }
+.ribbons path { fill: none; stroke: var(--green); stroke-width: clamp(20px, 3.4svh, 34px); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#ribbon-line { stroke: var(--sky); }
+.key { display: flex; justify-content: center; gap: 28px; font-weight: 700; }
+.key span { display: inline-flex; align-items: center; gap: 8px; }
+.key span::before { content: ""; width: 26px; height: 10px; border-radius: 5px; background: var(--green); }
+.key .line::before { background: var(--sky); }
+
+.warning { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 88px; padding: 12px var(--edge); background-color: var(--yellow); color: var(--ink); line-height: 1.35; }
+.warning svg { width: 1.9em; height: 1.9em; }
+
+.try { background-color: var(--chalk); color: var(--green); }
+h2 { padding: 44px var(--edge) 22px; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; }
+.try h2 { transform: rotate(-1.5deg); transform-origin: 0 100%; }
+.try ul { display: grid; list-style: none; }
+.try li { display: grid; grid-template-columns: 44% 1fr; align-items: center; }
+.try li div { padding: 16px var(--edge) 16px 14px; }
+.try img { display: block; width: 100%; height: 100%; min-height: 176px; object-fit: cover; }
+h3 { font-size: clamp(1.45rem, 2.5vw, 2.3rem); line-height: 1.1; text-wrap: balance; }
+h3 + p { margin-top: 8px; }
+.pink { background-color: var(--pink); color: var(--chalk); }
+.sky { background-color: var(--sky); color: var(--ink); }
+.yellow { background-color: var(--yellow); color: var(--ink); }
+
+.know { background-color: var(--green); }
+.know > div { display: grid; gap: 28px; padding: 0 var(--edge) 40px; }
+.know h2 { padding-bottom: 32px; }
+.know h3 { color: var(--yellow); }
+.know p { max-width: 44ch; }
+footer { padding: 18px var(--edge) 28px; font-size: .9375rem; }
+
+@media (min-width: 620px) {
+  h1 { font-size: 11vw; }
+  .sub { font-size: 1.375rem; }
+  .warning { font-size: 1.25rem; }
+  .know > div { grid-template-columns: 1fr 1fr; gap: 36px 48px; }
+}
+@media (min-width: 800px) {
+  .try li { grid-template-columns: 1fr; align-content: start; }
+  .try ul { grid-template-columns: repeat(3, 1fr); }
+  .try li div { padding: 20px 28px 36px; }
+  .try img { aspect-ratio: 1; height: auto; }
+  .pair { width: min(620px, 100%); margin: 0 auto; }
+}
+/* Upright screens crop the painting differently, so the board always gets its own strip of pink ground. */
+@media (max-width: 799px), (max-aspect-ratio: 11/10) {
+  body:not([data-state="talking"]) .actions { background: linear-gradient(transparent 62px, var(--pink) 62px); }
+}
+/* The wide painting: she stands on the left, so the words and the board go on the right. */
+@media (min-width: 800px) and (min-aspect-ratio: 11/10) {
+  .hero { min-height: max(calc(100svh - 88px), 520px); }
+  .street img { object-position: 0 100%; }
+  body:not([data-state="talking"]) :is(.words, .actions) { margin-left: 42%; padding-left: 0; }
+  .words { padding-top: 2svh; }
+  h1 { font-size: min(7.7vw, 17svh); }
+  .sub { font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
+  .status { font-size: min(9vw, 19svh); }
+  .message { font-size: clamp(1.2rem, 1.8vw, 1.7rem); }
+  body:not([data-state="talking"]) .actions { margin-top: 3.5svh; justify-items: start; padding-block: 0; }
+  #start { min-width: min(440px, 90%); min-height: clamp(84px, 14svh, 124px); font-size: clamp(2.6rem, 4.4vw, 4.4rem); }
+  .note { text-align: left; }
+  .know > div { grid-template-columns: repeat(4, 1fr); }
+}
+/* Short screens: keep the hospital warning in view during a call, and the note readable over the clouds. */
+@media (max-height: 700px) {
+  .ribbons { height: 96px; }
+  .pair .sign { min-height: 80px; }
+}
+@media (min-width: 800px) and (max-height: 600px) {
+  .note { width: fit-content; padding: 2px 10px; margin-left: -10px; border-radius: 6px; background: var(--green); }
+}
+@media (prefers-reduced-motion: reduce) { .sign { transition: none; } }

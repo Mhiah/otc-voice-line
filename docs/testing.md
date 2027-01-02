@@ -65,6 +65,19 @@ Written before its tests were run.
 | Forgetting | The record is gone after "better", "stop", or day 3 | Anything is kept | | same |
 | Memory is unreadable without the key | The file holds no number or illness in plain text | It does | Changed file or wrong key: refuse to start and leave it alone | unit |
 
+## Browser test page
+
+Written before its tests were run.
+
+| Rule | Passes when | Fails when | Ambiguous case and required behaviour | Test |
+| --- | --- | --- | --- | --- |
+| A pass only reaches our own line | It names our TwiML App, allows no incoming calls and ends in 15 minutes | It can do anything else | | `tests/integration/browser.test.ts`, pass opened by hand without Twilio's library |
+| One pass, one call | A second call with the same pass is refused | It connects | Twilio repeats the webhook for the same call: allowed | same |
+| Strangers cannot run up a bill | Other sites get no pass, and there is an hourly limit | Unlimited passes | | same |
+| Nothing private is served | Only the page's own files can be read, with no setting in them | Any other file or a secret is served | | same |
+| The caller always knows where they stand | Every failure has its own message and a way to try again | A dead button, or a broken call shown as finished | Cut off half way: says so, never "ended" | `tests/e2e/page.test.ts`, real Chrome, with a stand-in for Twilio's SDK |
+| Anyone can use it | Works by keyboard, from 360 px wide, with buttons at least 44 px tall | It does not | | same |
+
 ## Checking the checks
 
 To check that the phone tests can fail, ten lines were broken one at a time: the signature check, the call ticket, cancelling a request, joining two parts of an answer, discarding cut-off output, retries, protecting emergency advice, repeating the dose, consent to a text, and private logging. A test failed each time.
