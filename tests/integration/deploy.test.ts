@@ -77,7 +77,7 @@ describe('the disk', () => {
     try {
       const phone = await FakePhone.dial(p.port);
       // ... is that right? yes. A text? No, because that would contact Twilio. A call back? Yes.
-      for (const words of ['english', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'no', 'yes', 'no']) await phone.say(words);
+      for (const words of ['english', 'no', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'yes', 'no']) await phone.say(words);
       expect((await phone.say('yes')).text).toContain('I will call you tomorrow');
       await phone.hangUp();
       // Windows ends a program at once, without the clean stop it gets on the host.
@@ -119,7 +119,7 @@ describe('stopping', () => {
     });
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
     const phone = await FakePhone.dial((server.address() as { port: number }).port);
-    for (const words of ['english', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'no', 'yes', 'yes']) await phone.say(words);
+    for (const words of ['english', 'no', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'yes', 'yes']) await phone.say(words);
     const before = Date.now();
     await stop();
     return Date.now() - before;

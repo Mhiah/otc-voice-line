@@ -46,8 +46,8 @@ export interface Answers {
 }
 
 export const SLOTS = [
-  'complaints', 'durationDays', 'ageYears', 'pregnancy',
-  'allergies', 'conditions', 'medicines', 'dangerCheck',
+  'dangerCheck', 'complaints', 'durationDays', 'ageYears', 'pregnancy',
+  'allergies', 'conditions', 'medicines',
 ] as const satisfies readonly (keyof Answers)[];
 export type Slot = (typeof SLOTS)[number];
 

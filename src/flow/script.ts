@@ -12,6 +12,7 @@ export const LINES = {
     pcm: 'Hello. I be computer health line, I no be doctor. I go ask you some safety question, then I fit tell you medicine wey you fit buy without prescription. If na emergency, go the nearest hospital now. Make I speak English or Pidgin?',
   },
   reask: { en: 'Sorry, I did not get that.', pcm: 'Sorry, I no hear that one well.' },
+  noted: { en: 'Thank you, I will come to that.', pcm: 'I don hear you, we go reach that one.' },
   refuseRestricted: {
     en: 'I cannot suggest that one. It needs a doctor or a pharmacist to check you first.',
     pcm: 'I no fit tell you to buy that one. Doctor or pharmacist must check you first.',
@@ -64,8 +65,8 @@ export const QUESTIONS: Record<Slot, Text> = {
     pcm: 'They dey take any other medicine now, even agbo? Tell me which one, or talk none.',
   },
   dangerCheck: {
-    en: 'Last one. Is there any chest pain, trouble breathing, fits, fainting, a stiff neck, or blood in vomit or stool? Say yes or no.',
-    pcm: 'Last one. Chest pain dey, or e hard to breathe, or fits, or fainting, or stiff neck, or blood for vomit or shit? Talk yes or no.',
+    en: 'First, is there any chest pain, trouble breathing, fits, fainting, a stiff neck, or blood in vomit or stool? Say yes or no.',
+    pcm: 'First one. Chest pain dey, or e hard to breathe, or fits, or fainting, or stiff neck, or blood for vomit or shit? Talk yes or no.',
   },
 };
 

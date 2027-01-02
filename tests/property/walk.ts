@@ -67,6 +67,10 @@ export function explore(part: Part, guard: (c: CallContext) => boolean, stopAtFi
       const c = s.context;
       const firstOfItsKind = !names.has(state);
       names.add(state);
+      // Nobody is asked about anything else while an emergency could still be unspoken.
+      if (!['greeting', 'dangerCheck', 'emergency', 'ended'].includes(state) && c.answers.dangerCheck === undefined && !c.dangers.length) {
+        violations.add(`${state} before the danger question`);
+      }
       if (state === 'suggestion') {
         suggestions += 1;
         if (!c.confirmed) violations.add('suggestion without read-back');

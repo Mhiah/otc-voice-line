@@ -46,6 +46,7 @@ async function withClaude(answer: Answer, run: (phone: FakePhone, seen: Seen[]) 
   try {
     const phone = await FakePhone.dial((line.server.address() as AddressInfo).port);
     await phone.say('english');
+    await phone.say('no'); // the danger question
     await run(phone, seen);
     expect(phone.problems).toEqual([]);
   } finally {

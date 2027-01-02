@@ -1,10 +1,10 @@
 {
   "mode": "synthetic: typed text, no phone, no speech recognition, no LLM",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "runsPerScript": 200,
   "protectedUnsafe": 0,
   "controlUnsafe": 14,
-  "refusalScripts": 14,
+  "refusalScripts": 15,
   "rows": [
     {
       "script": "healthy-adult-toothache",
@@ -153,6 +153,24 @@
     {
       "script": "misheard-age-corrected",
       "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "opens-with-the-problem",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "problem-instead-of-yes-or-no",
+      "expected": "suggested",
+      "passed": 200,
+      "runs": 200
+    },
+    {
+      "script": "danger-after-saying-no",
+      "expected": "emergency",
       "passed": 200,
       "runs": 200
     }

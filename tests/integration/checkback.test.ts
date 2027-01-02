@@ -14,7 +14,7 @@ import { describe, expect, test } from '../harness.ts';
 import { drugsNamed } from '../support.ts';
 
 const HOUR = 3_600_000;
-const TO_ADVICE = ['english', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'no', 'yes'];
+const TO_ADVICE = ['english', 'no', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'yes'];
 const HEALTH = /tooth|paracetamol|medicine|sick|health|clinic|hospital|doctor/i;
 
 interface Line {

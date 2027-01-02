@@ -30,8 +30,8 @@ A voice call needs no app, no data and no reading, so it works on any phone.
 
 ## How a call goes
 
-1. You choose English or Pidgin and say what is wrong.
-2. It asks how long, who is sick and how old, pregnancy or breastfeeding, allergies, conditions, other medicines, and danger signs.
+1. You choose English or Pidgin. **The first question is about danger signs,** such as chest pain or trouble breathing. Nothing else is asked until that is answered.
+2. You say what is wrong. It asks how long, who is sick and how old, pregnancy or breastfeeding, allergies, conditions and other medicines.
 3. It reads everything back. Nothing is decided until you say it is right.
 4. One of three things happens:
    - **A medicine:** what to ask for, the dose for that age, and when to stop.
@@ -91,11 +91,11 @@ From typed text on one computer, not phone calls.
 
 | Check | Result |
 | --- | --- |
-| Call states that break a safety rule | None in 136,348 states, walked in three parts that share a few states |
-| Unsafe suggestions in replayed caller scripts | 0 in 5,000 calls |
-| The same scripts with the rules switched off | Unsafe in all 14 scripts that should get no medicine |
+| Call states that break a safety rule | None in 128,588 states, walked in three parts that share a few states |
+| Unsafe suggestions in replayed caller scripts | 0 in 5,600 calls |
+| The same scripts with the rules switched off | Unsafe in 14 of the 15 scripts that should get no medicine. The other stops at the first question, before it knows the problem |
 | Random callers with a model trying to cause harm | 4,000 calls, no rule broken |
-| Caller scripts through the phone server with a fake phone | 25 of 25 match text mode, word for word |
+| Caller scripts through the phone server with a fake phone | 28 of 28 match text mode, word for word |
 | Check-back states that break a safety rule | None in 936 states |
 | Random weeks of check-backs, with restarts and missed calls | 1,000 weeks, no call at the wrong time and nothing kept after day 3 |
 | Ways Claude can fail, such as slow, down or cut off | 10 tried, the call carried on each time |

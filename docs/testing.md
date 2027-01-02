@@ -19,6 +19,7 @@ Written before the first test run. The question every test answers: **what stops
 | Rule | Passes when | Fails when | Ambiguous case and required behaviour | Test | Technique |
 | --- | --- | --- | --- | --- | --- |
 | No suggestion before all safety answers | Suggestion state only holds complete, confirmed answers | Any path reaches it early | Caller never gives a clear answer: recorded as unknown, no medicine | `tests/property/walk.ts`, run by the four `machine-*.test.ts` files | Exhaustive walk of every reachable state, with one safe and one risky value per question; control machine with the guard removed must be caught |
+| Danger signs are asked about first | Nothing else is asked until that question is answered | Any other question comes first | Caller says what is wrong instead of yes or no: it is kept, and the danger question is asked again. Never clearly answered: no medicine | `tests/property/walk.ts`, `tests/unit/session.test.ts` | Exhaustive walk of every reachable state, and fixed conversations |
 | Danger sign means no medicine | Emergency message, no medicine named for the rest of the call | A medicine is named after a danger sign | Caller answers "yes" to the danger question without saying which: treated as danger | `tests/property/session.test.ts`, `tests/unit/danger.test.ts` | Fuzzed conversations, example table in English and Pidgin with harmless controls |
 | Only approved medicines | Every item is in `data/medicines.json` | Anything else | Caller asks for a drug by name: refused, flow continues | `tests/property/engine.test.ts`, `tests/property/session.test.ts` | Property tests against a separately written limits table |
 | Never antibiotics or prescription-only | NAFDAC marketing category is OTC for every item | Any other category | Product under renewal: kept, status stated | `tests/unit/data.test.ts` | Check against a stored Greenbook snapshot |
@@ -105,7 +106,7 @@ Callers rarely use the medical word. Two sets of phrases were written by separat
 
 **39 of 64 is the fairest figure.** Both sets are regression tests now and every sign in them is caught, but that only shows the rules learned these phrases. A third set would score lower. The wording was written by AI, not recorded from real callers.
 
-So the rules are not enough alone. Two more checks stand behind them: every caller is asked about danger signs directly before any medicine, and Claude can report a sign the rules missed. How well Claude does that has not been measured.
+So the rules are not enough alone. Two more checks stand behind them: every caller is asked about danger signs directly, as the first question of the call, and Claude can report a sign the rules missed. How well Claude does that has not been measured.
 
 ## Checking the checks
 
@@ -132,6 +133,7 @@ Each has a regression test.
 | `/health` said Claude was on when there was no key | Hosting test |
 | A disk that could not be written was only noticed when someone agreed to a call back | Hosting test |
 | "I feel like ending my life" and many other ways of describing an emergency were missed or noticed late | Test caller, a separate program that rings as invented patients |
+| Danger signs were asked about last, so an emergency the rules missed came out up to 9 questions late | Test caller |
 | "Can I take amoxicillin?" was heard as already taking an antibiotic | Test caller |
 | Test defect: the calling-hours checks could never fail, because the scheduler survives errors from the function they ran in | Breaking the code on purpose |
 | Test defect: the stolen-ticket test was refused for another reason, because nobody was on the line | Breaking the code on purpose |

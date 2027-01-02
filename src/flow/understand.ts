@@ -210,7 +210,10 @@ export function parseSlot(slot: Slot, utterance: string): Answers[Slot] | undefi
     case 'medicines': return list(MEDICINE_WORDS);
     case 'dangerCheck': 
       // "No chest pain" denies one sign, not the whole list, so the question is asked again.
-      return bareNo(t) || (deniesDanger(t) && /\b(none|nothing)\b/.test(t)) ? 'none' : undefined;
+      if (bareNo(t) || (deniesDanger(t) && /\b(none|nothing)\b/.test(t))) return 'none';
+      // "No, just a headache" is a no. Every other word must still be filler.
+      return /^(no|nope|nah|none|nothing)\b/.test(t) && !NOT_SURE.test(t) &&
+        bareNo(COMPLAINT_WORDS.reduce((rest, [, re]) => rest.replace(new RegExp(re.source, 'g'), ' '), t)) ? 'none' : undefined;
   }
 }
 

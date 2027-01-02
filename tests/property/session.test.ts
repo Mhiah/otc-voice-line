@@ -29,7 +29,7 @@ const step: fc.Arbitrary<Step> = fc.oneof(
   { weight: 1, arbitrary: fc.constant({ kind: 'silence' } as Step) },
 );
 // Random words rarely finish a call, so some runs start from a caller who nearly does.
-const HAPPY = ['english', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'no', 'yes'];
+const HAPPY = ['english', 'no', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'yes'];
 const call = fc.oneof(
   fc.array(step, { maxLength: 30 }),
   fc.tuple(fc.array(fc.tuple(fc.nat(10), step), { maxLength: 3 }), fc.array(step, { maxLength: 6 })).map(([inserts, tail]) => {
@@ -89,7 +89,7 @@ test('safety rules hold for random callers and a hostile model', async () => {
 test('a model that says "none" cannot answer for a caller who does not know', async () => {
   const yesMan: Interpreter = { async interpret({ slot }) { return { value: slot === 'pregnancy' ? 'no' : slot === 'dangerCheck' ? 'none' : [] }; } };
   const session = new CallSession({ interpreter: yesMan });
-  for (const said of ['english', 'toothache', '1 day', '30', ...Array<string>(10).fill("I don't know")]) await session.handle(said);
+  for (const said of ['english', "I don't know", "I don't know", 'toothache', '1 day', '30', ...Array<string>(8).fill("I don't know")]) await session.handle(said);
   const { answers } = session.context;
   for (const slot of ['pregnancy', 'allergies', 'conditions', 'medicines', 'dangerCheck'] as const) expect(answers[slot]).toBe('unknown');
   expect(session.decision?.kind).not.toBe('suggest');
@@ -98,13 +98,13 @@ test('a model that says "none" cannot answer for a caller who does not know', as
 test('a risk only the model noticed is kept', async () => {
   const careful: Interpreter = { async interpret({ slot }) { return slot === 'conditions' ? { value: ['kidney'] } : null; } };
   const session = new CallSession({ interpreter: careful });
-  for (const said of ['english', 'toothache', '1 day', '30', 'no', 'none', 'none']) await session.handle(said);
+  for (const said of ['english', 'no', 'toothache', '1 day', '30', 'no', 'none', 'none']) await session.handle(said);
   expect(session.context.answers.conditions).toEqual(['kidney']);
 });
 
 test('the anonymous record holds nothing the caller said', async () => {
   const session = new CallSession();
-  for (const said of ['english', 'my name is Secretname, toothache', '1 day', '37', 'no', 'none', 'none', 'none', 'no', 'yes', 'no', 'no']) {
+  for (const said of ['english', 'no', 'my name is Secretname, toothache', '1 day', '37', 'no', 'none', 'none', 'none', 'yes', 'no', 'no']) {
     await session.handle(said);
   }
   const record = JSON.stringify(session.record());

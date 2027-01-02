@@ -64,6 +64,8 @@ export class CallSession {
   private readonly version: string;
   private readonly forget: (() => void) | undefined;
   private repeats = 0;
+  /** What is wrong, said before we asked. Used once its question comes. */
+  private early = '';
   private decisionText = '';
   /** A danger sign heard after the goodbye. The call is over, but it still wins. */
   private lateDanger: Decision | null = null;
@@ -239,11 +241,13 @@ export class CallSession {
   }
 
   private advance(utterance: string, slot: Slot | null, proposal: Proposal, lead: string, restricted: boolean): Reply {
+    // Callers often say what is wrong before they are asked.
+    const noted = (this.state === 'greeting' || slot === 'dangerCheck') && parseSlot('complaints', utterance) !== undefined;
+    const firstMention = noted && !this.early;
+    if (noted) this.early = `${this.early} ${utterance}`.trim();
+
     if (this.state === 'greeting') {
       this.send({ type: 'START' });
-      // Callers often skip the language question and say what is wrong.
-      const value = parseSlot('complaints', utterance);
-      if (value !== undefined) return this.answer('complaints', value, lead, utterance);
       return this.reply(`${lead} ${this.currentQuestion()}`.trim());
     }
 
@@ -261,7 +265,10 @@ export class CallSession {
       if (value !== undefined) return this.answer(slot, value, lead, utterance);
       // Asking for a banned medicine is a refusal, not a failed answer.
       if (restricted) return this.reply(`${lead} ${this.currentQuestion()}`);
+      // Telling us the problem is not a failed answer, the first time. It is not a "no" either.
+      if (slot === 'dangerCheck' && firstMention) return this.reply(`${lead || LINES.noted[this.lang]} ${this.currentQuestion()}`);
       this.send({ type: 'UNCLEAR' });
+      if (this.state !== slot) this.answerKnown(utterance);
       return this.afterMove(this.state === slot ? LINES.reask[this.lang] : lead);
     }
 
@@ -293,15 +300,26 @@ export class CallSession {
   private answer(slot: Slot, value: Answers[Slot], lead: string, utterance: string): Reply {
     this.completed.add(slot);
     this.send({ type: 'ANSWER', slot, value });
-    // Do not ask again for something said in the same breath.
+    this.answerKnown(utterance);
+    return this.afterMove(lead);
+  }
+
+  /** Skips questions already answered in the same breath, or before they were asked. */
+  private answerKnown(utterance: string): void {
+    let said = utterance;
     for (const next of SLOTS) {
       if (this.state !== next) continue;
-      const extra = parseVolunteered(next, utterance);
-      if (extra === undefined) break;
+let extra: Answers[Slot] | undefined;
+      if (next === 'complaints') {
+        if (!this.early) break;
+        said = this.early;
+        this.early = '';
+        extra = parseSlot(next, said);
+      } else extra = parseVolunteered(next, said);
+            if (extra === undefined) break;
       this.completed.add(next);
       this.send({ type: 'ANSWER', slot: next, value: extra });
     }
-    return this.afterMove(lead);
   }
 
   private afterMove(lead: string): Reply {

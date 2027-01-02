@@ -10,7 +10,7 @@ import { CALLER, FakePhone, HOST, TOKEN, invalid, post, sign } from '../fake-pho
 import { describe, expect, test } from '../harness.ts';
 
 const QUICK = { silenceMs: 60_000, fillerMs: 60_000, charsPerSecond: 1e9 };
-const TO_READ_BACK = ['english', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none', 'no'];
+const TO_READ_BACK = ['english', 'no', 'toothache', '1 day', '30', 'no', 'none', 'none', 'none'];
 
 async function withLine(options: Partial<AppOptions>, run: (port: number, records: AnonymousRecord[]) => Promise<void>) {
   const records: AnonymousRecord[] = [];
@@ -143,12 +143,12 @@ describe('during a call', () => {
 
   test('the call resumes where it was after a drop', () => withLine({}, async (port, records) => {
     const phone = await FakePhone.dial(port);
-    const question = await sayAll(phone, ['english', 'toothache', '1 day']);
+    const question = await sayAll(phone, ['english', 'no', 'toothache', '1 day']);
     await phone.drop();
     await phone.connect({ connectionType: 'reconnect', reconnectAttempt: 1 });
     const next = await phone.say('30');
     expect(next.text).not.toBe(question.text);
-    await sayAll(phone, ['no', 'none', 'none', 'none', 'no', 'yes']);
+    await sayAll(phone, ['no', 'none', 'none', 'none', 'yes']);
     await phone.hangUp();
     await phone.until(() => records.length === 1, 'the record');
     expect(records[0]!.outcome).toBe('suggested');
@@ -191,6 +191,7 @@ describe('during a call', () => {
   test('broken, unknown and repeated messages do not disturb the call', () => withLine({}, async (port) => {
     const phone = await FakePhone.dial(port);
     await phone.say('english');
+    await phone.say('no');
     for (const junk of ['', '{', '[]', 'null', '{"type":"prompt"}', '{"type":"prompt","voicePrompt":5,"last":true}', '{"type":"nope"}']) phone.send(junk);
     phone.send({ type: 'setup', sessionId: 'VXother', callSid: 'CAother' });
     phone.send({ type: 'prompt', voicePrompt: 'I have a', last: false });
@@ -263,7 +264,7 @@ test('the real program answers a call, reports its commit and logs nothing priva
     await phone.say('english');
     const version = await phone.say('what version are you');
     expect(version.text).toContain(String(health.commit).slice(0, 7).split('').join(' '));
-    const dose = await sayAll(phone, ['my name is Adaeze and I have a toothache', ...TO_READ_BACK.slice(2), 'yes']);
+    const dose = await sayAll(phone, ['no', 'my name is Adaeze and I have a toothache', ...TO_READ_BACK.slice(3), 'yes']);
     expect(dose.text).toMatch(/paracetamol/i);
     expect(dose.text).not.toMatch(/text (you|message)/i); // it cannot send one
     await phone.hangUp();

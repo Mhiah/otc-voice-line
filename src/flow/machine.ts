@@ -1,6 +1,6 @@
 // The call as a state machine.
 //
-//   greeting -> 8 safety questions -> read-back -> deciding -> suggestion | referral | emergency
+//   greeting -> danger question -> 7 more questions -> read-back -> deciding -> suggestion | referral | emergency
 //            -> SMS consent -> check-back consent -> ended
 //
 // A danger sign jumps to emergency from any state, and nothing leads back out of it
@@ -127,15 +127,16 @@ export function createCallMachine(guard: (c: CallContext) => boolean = maySugges
       DISCLOSE: { actions: disclose },
     },
     states: {
-      greeting: { on: { START: { target: 'complaints' } } },
+      greeting: { on: { START: { target: 'dangerCheck' } } },
+      // First, so an emergency the rules did not recognise can come out at once.
+      dangerCheck: ask('dangerCheck', 'complaints') as never,
       complaints: ask('complaints', 'durationDays') as never,
       durationDays: ask('durationDays', 'ageYears') as never,
       ageYears: ask('ageYears', 'pregnancy') as never,
       pregnancy: ask('pregnancy', 'allergies') as never,
       allergies: ask('allergies', 'conditions') as never,
       conditions: ask('conditions', 'medicines') as never,
-      medicines: ask('medicines', 'dangerCheck') as never,
-      dangerCheck: ask('dangerCheck', 'readBack') as never,
+      medicines: ask('medicines', 'readBack') as never,
       readBack: {
         always: { guard: 'hasDanger', target: 'emergency' },
         on: {
@@ -149,7 +150,7 @@ export function createCallMachine(guard: (c: CallContext) => boolean = maySugges
               })),
             },
             {
-              target: 'complaints',
+              target: 'dangerCheck',
               actions: assign(({ context }) => ({ answers: {}, rejections: context.rejections + 1, unclear: 0 })),
             },
           ],
