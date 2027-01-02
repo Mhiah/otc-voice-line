@@ -65,6 +65,13 @@ export function asksForRestricted(utterance: string): boolean {
   return RESTRICTED.test(t) && REQUEST.test(t);
 }
 
+/**
+ * Takes "can I take amoxicillin" out, so a question is not heard as a fact. Only the one
+ * word asked about goes: "...with the warfarin I am taking" must still be heard.
+ */
+const withoutQuestions = (t: string): string =>
+  t.replace(/\b(can|could|should|may|might|must|make|fit) i (take|use|drink)( (some|a|an|any|the))? \w+/g, ' ');
+
 /** "Stop calling me", in any part of any call. */
 export function wantsNoCalls(utterance: string): boolean {
   return /\b(stop (calling|the calls?|these calls?)|(don't|dont|do not|never|no) call (me|us|this number|here)\b|no dey call me|(delete|remove|forget) my (number|details|information))\b/.test(normalise(utterance));
@@ -179,9 +186,10 @@ export function parseComplaints(utterance: string): Complaint[] {
 export function parseSlot(slot: Slot, utterance: string): Answers[Slot] | undefined {
   const t = normalise(utterance);
   const list = <T>(words: [T, RegExp][]): T[] | undefined => {
-    const { yes, no, rest } = collect(t, words);
+    const facts = withoutQuestions(t);
+    const { yes, no, rest } = collect(facts, words);
     if (yes.length) return yes;
-    return (no.length || bareNo(t)) && bareNo(rest) ? [] : undefined;
+    return (no.length || bareNo(facts)) && bareNo(rest) ? [] : undefined;
   };
   switch (slot) {
     case 'complaints': {
@@ -221,7 +229,7 @@ export function parseVolunteered(slot: Slot, utterance: string): Answers[Slot] |
 
 /** Risk facts volunteered outside their own question, such as "by the way I'm pregnant". */
 export function parseDisclosure(utterance: string): Partial<Answers> {
-  const t = normalise(utterance);
+  const t = withoutQuestions(normalise(utterance));
   const patch: Partial<Answers> = {};
   if (mention(t, PREGNANT) === 'yes') patch.pregnancy = 'pregnant';
   else if (mention(t, BREASTFEEDING) === 'yes') patch.pregnancy = 'breastfeeding';

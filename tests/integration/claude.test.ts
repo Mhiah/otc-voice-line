@@ -55,7 +55,7 @@ async function withClaude(answer: Answer, run: (phone: FakePhone, seen: Seen[]) 
   }
 }
 
-const ODD_DANGER = 'e be like say something sit down for my chest since morning';
+const ODD_DANGER = 'there is a fire behind my breastbone and it is running down my arm';
 
 describe('what Claude may add', () => {
   test('a danger sign the plain rules missed sends the caller to hospital', async () => {

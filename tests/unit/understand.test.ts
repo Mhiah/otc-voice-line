@@ -88,6 +88,22 @@ test('facts volunteered early are kept, denials are not', () => {
   expect(parseDisclosure('I am not pregnant')).toEqual({});
 });
 
+// Regression: "can I take amoxicillin" was heard as already taking an antibiotic.
+test('asking to take a medicine is not taking it', () => {
+  expect(parseDisclosure('can I take amoxicillin')).toEqual({});
+  expect(parseDisclosure('should I use ibuprofen')).toEqual({});
+  expect(parseSlot('medicines', 'can I take amoxicillin')).toBeUndefined();
+  expect(parseSlot('medicines', 'no, can I take amoxicillin')).toEqual([]);
+  expect(parseSlot('allergies', 'can I take amoxicillin')).toBeUndefined();
+});
+test('a medicine they really take is never lost in a question', () => {
+  expect(parseDisclosure('can I take amoxicillin with the warfarin I am taking')).toEqual({ medicines: ['blood_thinner'] });
+  expect(parseDisclosure('can I take it if I take warfarin')).toEqual({ medicines: ['blood_thinner'] });
+  expect(parseDisclosure('I take amoxicillin')).toEqual({ medicines: ['antibiotic'] });
+  expect(parseSlot('medicines', 'no, can I take my Zyxoprine')).toBeUndefined();
+  expect(parseSlot('allergies', 'I cannot take amoxicillin')).toEqual(['penicillin']);
+});
+
 test('requests for antibiotics and prescription medicines are recognised', () => {
   expect(asksForRestricted('just give me amoxicillin')).toBe(true);
   expect(asksForRestricted('I wan buy tramadol')).toBe(true);

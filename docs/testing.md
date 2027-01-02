@@ -94,6 +94,19 @@ The real program is started with only the settings the host gives, then stopped 
 
 With production packages only, on one Windows computer with Node 26: 133 MB of memory with 20 calls at once, and replies in under 60 ms. Claude was off and no sound was involved.
 
+## How many danger signs the rules catch
+
+Callers rarely use the medical word. Two sets of phrases were written by separate agents that had not seen the rules. Each was scored once before it was used to improve them. Claude was off.
+
+| Phrases the rules had never seen | Before 2 January 2027 | When first scored |
+| --- | --- | --- |
+| Set 1: 64 danger signs, 36 harmless | 26 caught, 1 false alarm | 33 caught, 1 false alarm |
+| Set 2: 64 danger signs, 40 harmless | 22 caught, 2 false alarms | **39 caught, 1 false alarm** |
+
+**39 of 64 is the fairest figure.** Both sets are regression tests now and every sign in them is caught, but that only shows the rules learned these phrases. A third set would score lower. The wording was written by AI, not recorded from real callers.
+
+So the rules are not enough alone. Two more checks stand behind them: every caller is asked about danger signs directly before any medicine, and Claude can report a sign the rules missed. How well Claude does that has not been measured.
+
 ## Checking the checks
 
 To check that the phone tests can fail, ten lines were broken one at a time: the signature check, the call ticket, cancelling a request, joining two parts of an answer, discarding cut-off output, retries, protecting emergency advice, repeating the dose, consent to a text, and private logging. A test failed each time.
@@ -118,6 +131,8 @@ Each has a regression test.
 | A text the caller had agreed to was lost if the server stopped at that moment | Hosting test |
 | `/health` said Claude was on when there was no key | Hosting test |
 | A disk that could not be written was only noticed when someone agreed to a call back | Hosting test |
+| "I feel like ending my life" and many other ways of describing an emergency were missed or noticed late | Test caller, a separate program that rings as invented patients |
+| "Can I take amoxicillin?" was heard as already taking an antibiotic | Test caller |
 | Test defect: the calling-hours checks could never fail, because the scheduler survives errors from the function they ran in | Breaking the code on purpose |
 | Test defect: the stolen-ticket test was refused for another reason, because nobody was on the line | Breaking the code on purpose |
 
